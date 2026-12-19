@@ -71,11 +71,13 @@ npm ci
 
 > **从 0.1.0（旧本地链接 `@local/dsh-rdkstudio`）迁移**：先移除旧 bundle（`plugin_manager remove_bundle target: "@local/dsh-rdkstudio"` 或 Plugins 里移除），再按上面安装 `dsh-rdkstudio`。已保存设备保留（同一数据目录）。
 
-### B. 从 GitHub（仓库公开后）
+### B. 从 GitHub（仓库已公开）
 
 ```bash
-dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#<完整40位commit>"
+dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#35a5fe4f8d22c67faa43d8324c4c55c47013a32d"
 ```
+
+（这是 v1.0.0 的发布提交；Release 页面：https://github.com/QiaolongLi1201/dsh-rdkstudio/releases ）
 
 或在 DSH Desktop：Plugins → Add plugin → 粘贴同样的 `git+https://…` spec。生产用户不要依赖 `link:` 本地开发目录。
 
@@ -104,7 +106,7 @@ dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdks
 - **真实浏览器验证（隔离 profile 的 DSH Web 0.3.0-rc.3 + 浏览器自动化）**：`npm run verify:ui` → **22/22** 通过：暗色+英文下七个页签各自断言本页标题与内容；经 `prefers-color-scheme` 切到**亮色**并验证强调色重新取值（白字 on `#3762bc` = 5.78:1）；经宿主 locale 服务切到**简体中文**并实际渲染（`lang=zh-CN`、标题 `RDK 工作台`、页签 概览/设备/烧录镜像/远程桌面/终端/文件/RDK 开发；英文模式 CJK 字符数为 0）；首次引导、空主机校验（aria-invalid + 焦点）、密码显隐、S100 XBurn 指引、刷新后 WS 重连、0 console error。23 张截图在 `docs/validation/ui/`。首轮真实浏览器发现的缺陷已修：暗色主题对比度（DSH 暗色下 `--dsw-alias-brand-primary` 近白）→ 随宿主主题派生的强调色板；`ctx.connection.openWebSocket` 需前导 `/`；locale 订阅调用了不存在的方法；补齐表单校验/空状态/引导/错误恢复。
 - **干净环境安装验证**：`npm run verify:install` → **18/18**：`npm pack`（36 项，240 kB）→ 解包 → 安装运行时依赖 → `dsh plugin --profile <tmp> add <解包目录>` → 启动隔离 DSH Web → 未认证 GET/WS 均 401 → owner 认证后 200/WS 推 state、版本 1.0.0 → 卸载干净。
 - **独立代码审查（两轮）**：只读 reviewer 第一轮给出「不通过」（文档未提交；默认 `board:"auto"` 可绕过 S 系列保护；PRD 一行仍含真实沙箱域名；截图 base64 被文本渲染器丢弃；`updateDevice` 忽略 `port`；重复添加忽略新密码；标为中文的截图实为英文；非块对齐 `verifyBytes` 误报校验失败）。全部修复后第二轮又发现两处阻断并已修复：① 截图附件引用曾用 Symbol 属性携带，而 DSH 的 lossless-JSON 快照会拒绝任何 Symbol 自有键（真实工具调用会失败）→ 改为普通字符串字段 `imageAttachment`，并用从 DSH 0.3.0-rc.3 应用包中取出的真实 `dsh-util-values` 模块验证快照通过、渲染得到 `{type:'image', attachment}` 图像块；② 真实板 hostname 与端口仍残留在 7 个跟踪文件且扫描器模式未覆盖 → 全部改为占位符并扩充扫描器（回归测试在运行时构造违禁样本，证明能被抓出）。回归测试现 **70 个**（Node 25 与 Node 20.20 均全过），证据重新生成；详见 `docs/VERIFICATION.md` §7–§8。
-- **未验证 / 边界**：未做**实体 TF 卡**写入（仅普通文件 fixture 与合成 `.img.gz` 试运行；真实写入需 DSH 进程有原始设备权限）；`.img.xz` 未在最近真板验证中实跑；无 **X3/X5/S100/S100P 实板**（证据来自 S600 沙箱与 mock）；S100/S100P/S600 的 XBurn 与 eMMC 仅指引（不内置/不执行厂商二进制）；沙箱 VNC 画面来自验证用 Xvfb+xclock（无物理显示器），输入字节级断言来自 mock，真板仅验证输入后会话保持连接且持续收帧；浏览器自动化未在真实画布上交互式绘制终端/VNC；SSH 主机密钥首次连接未做校验（见 SECURITY.md）；浏览器自动化未在真实画布上交互式绘制终端/VNC；SSH 主机密钥首次连接未做校验（见 SECURITY.md）；**npm 发布**与**GitHub Actions 首次运行**需要维护者外部条件（需登录/推送后触发）；VNC 不支持 Tight/JPEG、VeNCrypt/TLS、多显示器；DSH 插件 API 基于 `0.3.0-rc.3`，新版本可能需要适配。
+- **未验证 / 边界**：未做**实体 TF 卡**写入（仅普通文件 fixture 与合成 `.img.gz` 试运行；真实写入需 DSH 进程有原始设备权限）；`.img.xz` 未在最近真板验证中实跑；无 **X3/X5/S100/S100P 实板**（证据来自 S600 沙箱与 mock）；S100/S100P/S600 的 XBurn 与 eMMC 仅指引（不内置/不执行厂商二进制）；沙箱 VNC 画面来自验证用 Xvfb+xclock（无物理显示器），输入字节级断言来自 mock，真板仅验证输入后会话保持连接且持续收帧；浏览器自动化未在真实画布上交互式绘制终端/VNC；SSH 主机密钥首次连接未做校验（见 SECURITY.md）；浏览器自动化未在真实画布上交互式绘制终端/VNC；SSH 主机密钥首次连接未做校验（见 SECURITY.md）；**npm 发布**尚未执行（`npm view dsh-rdkstudio` 仍为 404，需维护者 `npm login` 后 `npm publish`）；GitHub 仓库与 `v1.0.0` Release 已上线，**GitHub Actions 首次运行**（Node 20/22/24/25 四档）已在 main 上全部通过；VNC 不支持 Tight/JPEG、VeNCrypt/TLS、多显示器；DSH 插件 API 基于 `0.3.0-rc.3`，新版本可能需要适配。
 
 ## 安全与隐私
 

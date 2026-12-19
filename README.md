@@ -91,15 +91,15 @@ After a successful enable the sidebar shows **RDK Workbench** (RDK 工作台) an
 
 > **Replacing 0.1.0 (local `@local/dsh-rdkstudio` link)**: remove the old bundle (`plugin_manager remove_bundle target: "@local/dsh-rdkstudio"` or from Plugins), then install `dsh-rdkstudio` as above. Saved devices in `$DSH_HOME/rdkstudio/state.json` are kept (same directory).
 
-### B. From GitHub (public repository)
+### B. From GitHub (public repository — live)
 
-Once the repository is public, pin a full commit so the install is reproducible:
+Pin a full commit so the install is reproducible (this is the v1.0.0 release commit):
 
 ```bash
-dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#<full-40-char-commit>"
+dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#35a5fe4f8d22c67faa43d8324c4c55c47013a32d"
 ```
 
-or in DSH Desktop: Plugins → Add plugin → paste the same `git+https://…` spec. (Local development directories use `link:` and are not for end users.)
+or in DSH Desktop: Plugins → Add plugin → paste the same `git+https://…` spec. (Local development directories use `link:` and are not for end users.) Releases: [github.com/QiaolongLi1201/dsh-rdkstudio/releases](https://github.com/QiaolongLi1201/dsh-rdkstudio/releases).
 
 ### C. From npm (package prepared; publish requires a maintainer login)
 
@@ -144,7 +144,7 @@ Full record: [docs/VERIFICATION.md](docs/VERIFICATION.md); real-board cases: [do
 - No **physical TF card** write was performed (only a regular-file fixture and a synthetic `.img.gz` dry run); the DSH process needs permission on the raw device node for real writes. `.img.xz` decompression was not executed in the last real-board pass (`xz` binary availability is reported by `rdk_flash caps`).
 - No **physical X3/X5/S100/S100P board**: evidence comes from the RDK S600 sandbox plus mocks. S100/S100P/S600 XBurn flashing and eMMC are guidance-only — no vendor binaries are bundled or executed.
 - The sandbox VNC picture came from an Xvfb + xclock display started for validation (no physical monitor); input delivery is asserted byte-exactly against the mock RFB server, on the real board only "session stays connected and frames keep flowing after input" was observed (xclock under Xvfb ignores clicks).
-- **npm registry publication** and the **first GitHub Actions run** cannot be performed from the development machine's state (npm login is required; CI runs after a push). Treat them as maintainer release actions until you see the links in `docs/VERIFICATION.md` / the repository's Actions page.
+- **npm registry publication** has not happened: `npm view dsh-rdkstudio` returns 404 until a maintainer logs in and runs `npm publish` (see RELEASING.md). The GitHub repository and the `v1.0.0` Release are live; the **first GitHub Actions run** on `main` passed all four Node legs (20/22/24/25) — see the repository's Actions page and `docs/VERIFICATION.md` §9.
 - VNC does not support Tight/JPEG encodings, VeNCrypt/TLS or multi-monitor; the eMMC path never writes. The automated browser pass does not interactively paint a live terminal or VNC canvas (those are covered at engine/SSR/page level). SSH host keys are not pinned on first connection (see SECURITY.md).
 - DSH plugin APIs are those of `0.3.0-rc.3`; a newer DSH release may require an update of this plugin (see `RELEASING.md`).
 

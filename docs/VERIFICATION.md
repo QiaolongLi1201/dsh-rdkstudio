@@ -107,12 +107,12 @@ After the review fixes the real-board scripts were re-run against the same sandb
 - **Physical TF card write**: only a regular-file fixture (gzip write + sha256 read-back) and a synthetic `.img.gz` dry run. Real raw-device writes need the DSH host process to have permission on `/dev/rX`. `.img.xz` decompression was not executed in the last real-board pass (`xz` presence is reported by `rdk_flash caps`, true on the dev Mac).
 - **No physical RDK X3 / X5 / S100 / S100P board**: evidence is the RDK S600 sandbox plus protocol-faithful mocks. S100/S100P/S600 XBurn flashing and eMMC are guidance-only: no vendor binaries are bundled or executed, S-series TF `dd` is refused.
 - **Physical monitor, real desktop apps, multi-monitor / dynamic resize on a real GPU**: not verified; VNC used Xvfb.
-- **`npm publish` / registry install** and the **first GitHub Actions run**: npm login is required (the machine is not logged in; `npm view dsh-rdkstudio` is 404 at time of writing) and Actions run after the repository is pushed. The release path verified here is: GitHub repository + tag/Release `v1.0.0`; tarball/unpacked directory installed with `dsh plugin add`. Registry publication is prepared (package manifest, `npm pack` contents), not executed.
+- **`npm publish` / registry install**: npm login is required (the machine is not logged in; `npm view dsh-rdkstudio` is 404 at time of writing). The release path verified here is: GitHub repository + tag/Release `v1.0.0`; tarball/unpacked directory installed with `dsh plugin add`; git-pinned install from the public repository. Registry publication is prepared (package manifest, `npm pack` contents), not executed. The **first GitHub Actions run** did happen after the push: see §9.
 - **SSH host keys**: the plugin does not pin or verify host keys on first connection (ssh2 default). Documented in SECURITY.md; acceptable for lab boards, to be reviewed for hostile networks.
 - VNC supports RFB 3.3/3.7/3.8, None/VNCAUTH, Raw/Hextile/ZRLE/CopyRect/DesktopSize only; Tight/JPEG, VeNCrypt/TLS, SASL and multi-monitor are not supported.
 - DSH plugin APIs are those of 0.3.0-rc.3; newer DSH releases may require changes (see RELEASING.md).
 - Light-theme real-browser rendering and a live terminal/VNC canvas inside the browser were not exercised in the automated browser pass (§2).
-- The GitHub repository was private/absent at the time of the automated checks; the README does not claim an npm release or a passing CI run that has not happened.
+- The GitHub repository and Release were created only after the local automated checks finished; §9 records the post-publish CI run. The README still does not claim an npm release that has not happened.
 
 ## Appendix — v0.1.0 record (historical, superseded by §1–§4 above)
 
@@ -181,7 +181,7 @@ The public repository was flattened to two commits at publish time — `e3167f2`
 ### Release actions still requiring remain external conditions
 
 - `npm publish` (needs `npm login`; the machine returns 401 for `npm whoami`) — package is `npm pack`-verified; README says so.
-- First GitHub Actions run (must be pushed to `github.com/QiaolongLi1201/dsh-rdkstudio`); the workflow is in `.github/workflows/ci.yml` and mirrors the locally-run checks above. Node 20/25 verified locally; Node 22/24 in CI use the same `npm test` entry (`scripts/run-tests.mjs`).
+- GitHub Actions on `main`: run `50483220285` completed **success** for all four legs — Node 20.x, 22.x, 24.x, 25.x on `ubuntu-latest` (see §9).
 - Physical TF card write, physical X3/X5/S100/S100P boards, S-series XBurn/eMMC execution, physical-monitor VNC: outside this machine's hardware.
 
 ### Honest residual limitations (v1.0.0)
@@ -190,3 +190,14 @@ The public repository was flattened to two commits at publish time — `e3167f2`
 - VNC: no Tight/JPEG, VeNCrypt/TLS, SASL, multi-monitor; a live terminal and VNC canvas were exercised in the browser only at page/SSR/engine level, not interactively painted via CDP.
 - The sandbox VNC picture is from Xvfb + xclock; input delivery is asserted byte-exactly in automated tests, on the real board the session stayed connected and frames kept flowing after input.
 - The GitHub repository / npm registry / Actions results are the maintainer's next step; this document never claims they have happened.
+
+## 9. Publication and post-publish CI (2026-12-19)
+
+- Public repository: <https://github.com/QiaolongLi1201/dsh-rdkstudio> (public, default branch `main`, single release history without earlier private-identifier drafts).
+- Release: <https://github.com/QiaolongLi1201/dsh-rdkstudio/releases/tag/v1.0.0> (tag `v1.0.0` → commit `35a5fe4f8d22c67faa43d8324c4c55c47013a32d`; annotated tag object `31c07230…`).
+- Install from GitHub, pinned to the release commit:
+  `dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#35a5fe4f8d22c67faa43d8324c4c55c47013a32d"`
+- **GitHub Actions** workflow `CI` (`.github/workflows/ci.yml`) ran on the push to `main` (run `50483220285`, event `push`, commit `35a5fe4f…`): **conclusion success** — four jobs all `success`: *Node 20.x on ubuntu-latest*, *Node 22.x on ubuntu-latest*, *Node 24.x on ubuntu-latest*, *Node 25.x on ubuntu-latest*. Each runs `npm ci`, `npm run check:syntax`, `npm run check:tokens`, `npm run check:secrets`, `npm test` (70 tests), a reproducible client build check (`git diff --exit-code -- client.js lib/assets`) and `npm pack --dry-run`. Run URL: <https://github.com/QiaolongLi1201/dsh-rdkstudio/actions/runs/50483220285>.
+- Dependabot was enabled by the repository template and opened its first update PRs; they are maintenance suggestions, not part of v1.0.0.
+- **npm registry**: not published — `npm view dsh-rdkstudio` is 404 because `npm whoami` is not logged in on this machine. The package is `npm pack`-verified (`dsh-rdkstudio-1.0.0.tgz`, 36 entries) and `npm publish --dry-run`/`npm publish --access public` is the maintainer's remaining step (RELEASING.md).
+- The commit after the one CI ran on updates only documentation (README/VERIFICATION status lines); the code tree is byte-identical to the CI-verified tree (`git diff e3167f2 -- ':!docs' ':!README*'` empty).
