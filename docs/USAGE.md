@@ -14,7 +14,7 @@
 - **启用**：安装后通常自动启用；若行未激活：打开 DSH → 左下角 **Plugins** → 找到 `RDK Workbench` 并开开关（或 `plugin_manager set_plugin target: "include:rdkstudio-workbench", enabled: true`）。看到左侧栏多出 **RDK Workbench / RDK 工作台**（在 Plugins / Automation tasks 之后）即成功。
 - **从 0.1.0 迁移**：旧版是 `@local/dsh-rdkstudio` 本地链接。先 `plugin_manager remove_bundle target: "@local/dsh-rdkstudio"`（或 Plugins 中移除），再按上面安装 `dsh-rdkstudio`；`$DSH_HOME/rdkstudio/state.json` 中的已保存设备保留。
 - **停用**：关掉同一个开关。面板入口、`/api/rdkstudio` 路由与 11 个 `rdk_*` 工具立刻移除；已保存的设备保留在 `$DSH_HOME/rdkstudio/state.json`，重新启用即恢复。
-- **升级源码后**：`node scripts/build-client.mjs` 重新生成 `client.js`（前端），然后在 Plugins 里把该行开关重新点一次（或 `plugin_manager set_plugin include:rdkstudio-workbench enabled:true`）即可热重载，无需重启 DSH。升级前可先跑 `npm test`（70 个用例）。
+- **升级源码后**：`node scripts/build-client.mjs` 重新生成 `client.js`（前端），然后在 Plugins 里把该行开关重新点一次（或 `plugin_manager set_plugin include:rdkstudio-workbench enabled:true`）即可热重载，无需重启 DSH。升级前可先跑 `npm test`（71 个用例）。
 - **验证安装是否干净**：`npm run verify:install`（npm pack → 隔离 `$DSH_HOME` profile → 认证访问 API/WS → 卸载，18 项断言）；**真实浏览器验证**：`npm run verify:ui`（需 DSH 0.3.0-rc.3 CLI、agent-browser；会启动隔离 DSH Web 并截图，不触碰你的 desktop profile）。
 - **要求**：DSH ≥ 0.3.0-rc.3（本机 0.3.0-rc.3）。依赖 `ssh2`、`ws`、`jpeg-js`（已随包安装）；`xz` 仅在做 `.img.xz` 烧录时需要（本机 `/opt/homebrew/bin/xz` 已有）。
 

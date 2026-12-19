@@ -113,7 +113,7 @@ dsh-rdkstudio/
 ├─ locale/{en,zh}.json   plugin display metadata (title, description, detail path)
 ├─ docs/                 USAGE, CASES, VERIFICATION, product PRD, design, DETAIL pages, cases/ and validation/ evidence
 ├─ scripts/              build-client, run-tests, check-syntax, check-css, check-contrast, check-secrets, ui-verify, verify-install, run-cases, validate-sandbox, asar
-├─ test/                 8 test files (70 tests) + mock RFB server
+├─ test/                 8 test files (71 tests) + mock RFB server
 ├─ .github/              CI workflow, issue/PR templates, dependabot
 ├─ icon.svg, cordis.patch.yml, package.json, LICENSE, THIRD-PARTY-NOTICES.md, CHANGELOG.md, RELEASING.md, CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md
 ```

@@ -357,3 +357,17 @@ test('RdkService: clearing modelOverride resets the manual flag on the cached pr
     assert.equal(internal.modelOverride, 'rdk-x5'); assert.equal(internal.profile.overridden, true)
   } finally { svc.dispose() }
 })
+
+
+test('FlashManager: board hint comes from the image BASE NAME only — a directory whose path contains another board token does not cause a mismatch', async () => {
+  const dir = tmp('rdk-x5-in-dirname') // the directory segment mentions x5, the image itself is an X3 image
+  const img = path.join(dir, 'rdk-x3-board.img'); fs.writeFileSync(img, Buffer.alloc(256 * 1024, 7))
+  const target = path.join(dir, 'card.bin'); fs.writeFileSync(target, Buffer.alloc(0))
+  const m = new FlashManager({ allowFixtureTarget: true })
+  const job = await m.start({ image: img, targetPath: target, board: 'rdk-x3' })
+  await waitFor(() => m.get(job.id).state !== 'running', 15000)
+  assert.equal(m.get(job.id).state, 'done', m.get(job.id).error)
+  // and the S-series guard still works from the base name even when the directory says otherwise
+  const sdir = tmp('rdk-x3-in-dirname'); const simg = path.join(sdir, 'rdk-s600-board.img'); fs.writeFileSync(simg, Buffer.alloc(4096, 1))
+  await assert.rejects(() => m.start({ image: simg, board: 'auto', dryRun: true }), (e) => e.code === 'flash/s-series-guard')
+})
