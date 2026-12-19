@@ -57,7 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - **自动化测试**：`npm test`（`node scripts/run-tests.mjs`）在当前代码上通过；用例计数与各套件明细以 [docs/VERIFICATION.md](docs/VERIFICATION.md) 与 CI 日志为准，本文件不写死数字。测试完全在本地运行（mock RFB 服务器、真实 ssh2 客户端 ↔ ssh2 服务端、回环 HTTP + WebSocket、React 服务端渲染），无需开发板或网络凭据。
 - **真实 RDK S600 沙箱板**（Ubuntu 24.04.5、TROS/ROS 2 Jazzy、`hrt_model_exec`、x11vnc 0.9.16）：`scripts/validate-sandbox.mjs` **20/20** 步通过；`scripts/run-cases.mjs` **8/8** 案例通过（接入与体检、`rdk_exec`、`rdk_ros` 诊断、持久交互 shell、SFTP 读写/上传下载、经 SSH 隧道的真实 VNC 会话与 JPEG 截图、板端 YOLO11n BPU 推理并取回结果图、本机侧合成 `.img.gz` 的烧录 dry-run）。原始证据与脱敏说明见 `docs/VERIFICATION.md`、`docs/CASES.md`。
-- **真实浏览器**：在隔离 profile 的 DSH Web 中用浏览器自动化验证 7 个页签的渲染与关键交互（含亮/暗主题、zh/en、表单校验、重连横幅、烧录确认弹窗键盘可达、终端挂载等）；截图与断言记录见 `docs/VERIFICATION.md` 及其引用的 `docs/validation/ui/`。
+- **真实浏览器**：在隔离 profile 的 DSH Web 中用浏览器自动化验证 7 个页签的实际渲染与内容（暗色+英文、亮色、真实简体中文）、校验与导览、WebSocket 重连等，共 22/22 断言通过；截图与断言记录见 `docs/VERIFICATION.md` 及其引用的 `docs/validation/ui/`。
 - **环境**：开发与验证机为 macOS 14.5 arm64、DSH `0.3.0-rc.3` Desktop；Node 25.x 用于日常开发；`scripts/run-tests.mjs` 在 Node 20 上的行为见 `docs/VERIFICATION.md`。
 
 ### Not verified / Known limitations（如实声明）
@@ -67,7 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - **实体显示器上的 VNC 未验证**：沙箱里的画面来自验证时启动的 Xvfb + xclock；指针/按键字节级到达 RFB 服务端的断言来自 mock，真板上只观察到「输入后会话保持连接、帧持续到达」。
 - **VNC 能力边界**：仅支持 RFB 3.3/3.7/3.8 + None/VNCAUTH + Raw/Hextile/ZRLE/CopyRect/DesktopSize；不支持 Tight/JPEG 编码、VeNCrypt/TLS、多显示器。
 - **SSH 主机密钥未校验**（无 `hostVerifier` / known_hosts）。
-- **npm registry 发布尚未执行**：`dsh-rdkstudio` 在 npm 上尚不存在（`npm view` 404）；发布需要维护者 `npm login` / token，见 `RELEASING.md`。**GitHub Actions 的首次运行**与 **GitHub Release / 仓库公开**同样是维护者动作，完成后其链接才会出现在 `docs/VERIFICATION.md`。
+- **npm registry 发布尚未执行**：`dsh-rdkstudio` 在 npm 上尚不存在（`npm view` 404）；发布需要维护者 `npm login` / token，见 `RELEASING.md`。**GitHub 仓库、`v1.0.0` Release 与首次 Actions 运行在发布后均已实际发生**：仓库 `https://github.com/QiaolongLi1201/dsh-rdkstudio`（public）、Release `v1.0.0`（tag 指向 `35a5fe4…`）、CI run `50483220285` 在 Node 20/22/24/25 四档全部 success（见 `docs/VERIFICATION.md` §9）。
 - DSH 插件 API 以 `0.3.0-rc.3` 为准；更新版本的 DSH 可能需要适配（按 `RELEASING.md` 的 SemVer 规则，`engines.dsh` 不兼容变更视为 MAJOR）。
 
 ## [0.1.0] - 2026-12-19

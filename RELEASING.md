@@ -43,8 +43,8 @@
 | 6 | `npm test` | 全部通过、exit 0 | `node scripts/run-tests.mjs`：枚举 `test/*.test.mjs` 跑 Node 内置测试运行器；不需要 RDK 板或凭据。用例数与明细记录到 `docs/VERIFICATION.md`，不要手写臆测 |
 | 7 | `npm run check:client` | `git diff --exit-code -- client.js` 无输出、exit 0 | 等价于 `node scripts/build-client.mjs && git diff --exit-code -- client.js`；若 `vendor/` 或构建脚本有改，同时确认 `git diff --exit-code -- lib/assets` 为空，生成物必须与提交内容一致 |
 | 8 | `npm run pack:check` | tarball 清单符合预期 | `npm pack --dry-run`：含 `index.js`、`client.js`、`lib/`（含 `lib/assets/*`）、`cordis.patch.yml`、`locale/*.json`、`README*.md`、`LICENSE`、`THIRD-PARTY-NOTICES.md`、`CHANGELOG.md`、`docs/DETAIL*.md`、`docs/USAGE*.md`、`icon.svg`、`package.json`；**不含** `node_modules/`、`test/`、`docs/product/`、`docs/design/`、`.env*`、`*.tgz`、任何凭据或临时文件 |
-| 9 | 可选：`npm run verify:install` | exit 0 | 干净安装验证：`npm pack` → 在隔离的 `$DSH_HOME` 中安装并启用、断言侧栏入口 / 面板 / 11 个 `rdk_*` 工具 / 未认证 401 → 停用卸载。需要本机 DSH；**脚本由 W4 负责，目前尚未就绪，若 `scripts/verify-install.mjs` 不存在则跳过并在验证记录中注明** |
-| 10 | 可选：`npm run verify:ui` | exit 0 | 真实浏览器冒烟（隔离 profile 的 DSH Web + 浏览器自动化）。需要 DSH 与自动化环境；**脚本尚未就绪则跳过并注明**。CI 不跑这两项 |
+| 9 | 可选：`npm run verify:install` | exit 0 | 干净安装验证：`npm pack` → 在隔离的 `$DSH_HOME` 中安装并启用、断言未认证 401 / owner 认证 API 与 WS 可用 / 卸载干净（18 项断言，`docs/validation/install-verify-report.json`）。需要本机 DSH；**脚本由 W4 负责，目前尚未就绪，若 `scripts/verify-install.mjs` 不存在则跳过并在验证记录中注明** |
+| 10 | 可选：`npm run verify:ui` | exit 0 | 真实浏览器验证（隔离 profile 的 DSH Web + 浏览器自动化；22 项断言 + 23 张截图，`docs/validation/ui/`）。需要 DSH 0.3.0-rc.3 CLI 与 `agent-browser`；CI（Ubuntu 无 DSH/浏览器）不跑这两项 |
 
 另外人工核对：
 
@@ -54,7 +54,7 @@
 - [ ] `package.json` 的 `name`、`version`、`license`、`author`、`repository`、`homepage`、`bugs`、`engines`、`files` 正确；`cordis.patch.yml` 的 `name`、Client bundle id、`package.json.name` 三者相等；`package-lock.json` 的 `name`/`version`/`engines` 与 `package.json` 一致。
 - [ ] 若依赖或 vendored 组件有变：`THIRD-PARTY-NOTICES.md` 与 `package-lock.json` 同步。
 - [ ] npm 登录状态：`npm whoami` 返回维护者账号。**当前开发机上未登录（`npm whoami` → `E401 Unauthorized`），所以 npm 发布是「已准备、待登录」的维护者动作**。
-- [ ] GitHub CLI 已登录且有仓库权限：`gh auth status`。（当前 `gh` 已登录为 `QiaolongLi1201`，但 `QiaolongLi1201/dsh-rdkstudio` 仓库尚不存在，且本地没有配置 `origin` remote；见第 3 节第 1 步。）
+- [ ] GitHub CLI 已登录且有仓库权限：`gh auth status`。（发布后状态：`gh` 已登录为 `QiaolongLi1201`，public 仓库 `QiaolongLi1201/dsh-rdkstudio` 已存在，`origin` 已配置，`main` 与 `v1.0.0` 已推送，CI run `50483220285` 四档 Node 全绿；见第 3 节第 1 步。）
 - [ ] 打标签前在最终 commit 上再跑一遍第 2–8 项（或确认 CI 在该 commit 全绿）。
 
 ---
@@ -133,7 +133,7 @@ gh run list --workflow ci.yml --limit 5                          # 确认该 com
 
 把结果写入记录并回填文档：
 
-1. `docs/VERIFICATION.md`：CI 运行链接与绿色结果、npm 发布后的 `npm view` 输出、`verify:install` 结果（含 commit SHA 与版本号）；首次 Actions 运行链接写入其中。
+1. `docs/VERIFICATION.md`：CI 运行链接与绿色结果（已记录于 §9）、npm 发布后的 `npm view` 输出、`verify:install` 结果（含 commit SHA 与版本号）；首次 Actions 运行链接写入其中。
 2. `README.md` / `README.zh-CN.md`：把 npm 安装段从「发布后」改为已发布，并更新 git spec pin（全 40 位 commit）为本次标签指向的 commit。
 3. 若本次发布顺带补做了真板/浏览器复验，更新 `docs/VERIFICATION.md` 与 `docs/CASES.md` 的证据。
 4. `CHANGELOG.md` 的 `[X.Y.Z]` 段保持与实际发布一致；在 `Unreleased` 中留空待下一版本。
