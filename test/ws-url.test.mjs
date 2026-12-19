@@ -63,11 +63,13 @@ function loadBundleWithSocket() {
   const ctx = {
     locale: { getLocale: () => ({ active: 'zh-CN' }), subscribe: () => () => {} },
     connection: { openWebSocket(path) { const s = makeSocket(); s.path = path; sockets.push(s); return s } },
+    // v1.1: the client injects the right-sidebar services of the host; ws-url tests only exercise the socket layer.
+    sidebarRight: { openTab() {} }, sidebarRightTabs: { register: () => () => {} },
     slots: { inject: () => () => {}, register: () => () => {} },
     effect: (fn) => { fn(); return () => {} }, inject: () => {},
   }
   plugin.apply(ctx)
-  // Simulate a mounted panel: the store only reconnects while something is subscribed.
+  // Simulate a mounted view: the store only reconnects while something is subscribed.
   sandbox.__RDK_STORE__.subscribe(() => {})
   const pending = () => timers.filter(t => !t.cleared && !t.ran)
   return { sandbox, store: sandbox.__RDK_STORE__, sockets, timers, pending, runTimer: (t) => { if (!t.cleared && !t.ran) { t.ran = true; t.fn() } } }

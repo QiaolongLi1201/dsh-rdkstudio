@@ -1,5 +1,6 @@
-// Client smoke test: load the generated bundle in a VM, materialize the DSH factory with a fake ctx,
-// and server-render every tab of the real RdkPanel with representative state to catch runtime errors.
+// Client smoke test (v1.1 "in the conversation" layout): load the generated bundle in a VM, materialize the DSH
+// factory with a fake host ctx, and server-render every right-sidebar tab body, the composer chip, the board menu
+// and the overlay root with representative state to catch runtime errors and regressions.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -7,11 +8,21 @@ import vm from 'node:vm'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+function contextDoc() {
+  return {
+    baseURI: 'http://localhost/', getElementById() { return null },
+    createElement() { return { style: {}, setAttribute() {}, appendChild() {}, addEventListener() {}, removeEventListener() {}, contains() { return false } } },
+    head: { appendChild() {} }, addEventListener() {}, removeEventListener() {}, querySelector() { return null },
+  }
+}
+
 function loadBundle(overrides = {}) {
   let registered = null
   const sandbox = {
     __ModuleLoader__: { load(def) { registered = def } },
-    React, console, setTimeout, clearTimeout, URL, Blob: globalThis.Blob, TextDecoder, TextEncoder, Uint8Array, ArrayBuffer, navigator: { language: 'zh-CN' }, location: { protocol: 'http:', href: 'http://localhost/' }, document: { baseURI: 'http://localhost/', getElementById: () => null, createElement: () => ({ set textContent(v) { this._t = v }, get textContent() { return this._t }, parentNode: null }), head: { appendChild() {}, removeChild() {} } },
+    React, console, setTimeout, clearTimeout, URL: globalThis.URL, Blob: globalThis.Blob, TextDecoder, TextEncoder, Uint8Array, ArrayBuffer,
+    MouseEvent: globalThis.MouseEvent || class MouseEvent { constructor(t, o) { this.type = t; Object.assign(this, o) } },
+    navigator: { language: 'zh-CN' }, location: { protocol: 'http:', href: 'http://localhost/' }, document: contextDoc(),
     fetch: async () => { throw new Error('offline in test') }, ...overrides,
   }
   sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox
@@ -21,49 +32,81 @@ function loadBundle(overrides = {}) {
   return { sandbox, registered }
 }
 
+const clone = (o) => JSON.parse(JSON.stringify(o))
+const dummyInfo = () => ({ useTabInfo: () => ({ tab: { id: 'tab-1', kind: 'x', title: 'T' }, sidebar: { expanded: true, fullscreen: false }, panel: { id: 'pane-1', isFloating: false } }) })
+
 function mount(overrides = {}, locale = 'zh-CN') {
   const { sandbox, registered } = loadBundle(overrides)
   const plugin = registered.factory((name) => { if (name === 'react') return React; throw new Error('unexpected require ' + name) })
   const regs = []
+  const types = []
+  const opened = []
   const ctx = {
     locale: { getLocale: () => ({ active: locale }), subscribe: () => () => {} },
     connection: {},
+    sidebarRight: { openTab(kind, opts) { opened.push({ kind, opts }); return true } },
+    sidebarRightTabs: { register(def) { types.push(def); return () => {} } },
     slots: { inject: (k, cb) => { cb(); return () => {} }, register: (o, C) => { regs.push({ opts: o, Comp: C }); return () => {} } },
     effect: (fn) => { fn(); return () => {} }, inject: () => {},
   }
   plugin.apply(ctx)
-  const page = regs.find(r => r.opts && r.opts.name === 'main').Comp
-  const icon = regs.find(r => r.opts && r.opts.name === 'sidebar.panellist').Comp
+  const body = (kind) => regs.find(r => r.opts && r.opts.name === 'sidebar.right.pane.tab' && (r.opts.key === 'dsh-rdkstudio/' + kind || (kind === '' )))?.Comp
+  const byKey = (name, key) => regs.find(r => r.opts && r.opts.name === name && r.opts.key === key)
+  const byId = (name, id) => regs.find(r => r.opts && r.opts.name === name && r.opts.id === id)
+  const render = (comp, props) => renderToStaticMarkup(React.createElement(comp, props || {}))
   return {
-    sandbox, registered, plugin, regs, page, icon, ctx,
-    store: sandbox.__RDK_STORE__, i18n: sandbox.__RDK_I18N__, ui: sandbox.__RDK_UI__,
-    html: () => renderToStaticMarkup(React.createElement(page)),
+    sandbox, registered, plugin, regs, types, opened, ctx,
+    store: sandbox.__RDK_STORE__, i18n: sandbox.__RDK_I18N__, ui: sandbox.__RDK_UI__, views: sandbox.__RDK_VIEWS__,
+    body, byKey, byId, render,
+    view: (kind) => render(body(kind), dummyInfo()),
+    title: (kind) => render(byKey('sidebar.right.pane.tab.title', 'dsh-rdkstudio/' + kind).Comp, {}),
+    chip: () => render(byId('conversation.input.left', 'rdkstudio-board').Comp, {}),
+    overlay: () => render(byId('shell.overlay', 'rdkstudio-overlays').Comp, {}),
+    html: () => render(byId('shell.overlay', 'rdkstudio-overlays').Comp, {}),
   }
 }
 
-const clone = (o) => JSON.parse(JSON.stringify(o))
-
 const sampleState = {
-  version: '1.0.0', platform: 'darwin', arch: 'arm64', lastDeviceId: 'dev-1', models: [{ id: 'rdk-x5', label: 'RDK X5' }, { id: 'rdk-s100', label: 'RDK S100' }], settings: { imageDirs: [] }, jobs: [],
+  version: '1.1.0', platform: 'darwin', arch: 'arm64', lastDeviceId: 'dev-1', models: [{ id: 'rdk-x5', label: 'RDK X5' }, { id: 'rdk-s100', label: 'RDK S100' }], settings: { imageDirs: [] }, jobs: [],
   vnc: [], host: { hostname: 'mac', release: '23.5.0' },
   storage: { stateFile: '/Users/x/.dsh/rdkstudio/state.json', dataDir: '/Users/x/.dsh/rdkstudio', mode: '0600', dirMode: '0700', secure: true, corruptBackup: null },
-  devices: [{ id: 'dev-1', name: 'RDK X5 Lab', host: '192.168.1.23', port: 22, username: 'root', authMode: 'password', hasSecret: true, state: 'online', createdAt: '2026-12-19T00:00:00Z', lastError: '', lastErrorCode: null, connectedAt: '2026-12-19T05:00:00Z', credentialsMissing: false,
-    profile: { boardId: 'rdk-x5', family: 'rdk-x', label: 'RDK X5', chipGuess: 'sun55iw3', arch: 'aarch64', uname: 'Linux rdk-x5 6.1.83 aarch64', osPretty: 'Ubuntu 22.04.3 LTS', osVersion: '22.04', modelRaw: 'RDK X5', hostname: 'rdk-x5', cores: '8', memory: '3900 MB', disk: { total: '29G', used: '8G', avail: '20G', pct: '29%' }, addresses: ['2: eth0 inet 192.168.1.23/24'], rosSetups: ['/opt/tros/humble/setup.bash'], vncBinaries: ['x11vnc'], tools: ['python3', 'gcc'], hbmTools: ['hrt_model_exec'], uptime: 'up 2 hours', probedAt: '2026-12-19T05:00:01Z' } },
-    { id: 'dev-2', name: 'S100 board', host: '192.168.1.50', port: 22, username: 'root', authMode: 'password', hasSecret: false, state: 'offline', lastError: '', lastErrorCode: null, profile: null, credentialsMissing: true }],
+  devices: [
+    { id: 'dev-1', name: 'RDK X5 Lab', host: '192.168.1.23', port: 22, username: 'root', authMode: 'password', hasSecret: true, state: 'online', createdAt: '2026-12-19T00:00:00Z', lastError: '', lastErrorCode: null, connectedAt: '2026-12-19T00:00:01Z', modelOverride: null,
+      profile: { boardId: 'rdk-x5', family: 'rdk-x', label: 'RDK X5', chipGuess: 'sun55iw3', arch: 'aarch64', uname: 'Linux rdk-x5 6.1.83 aarch64', osPretty: 'Ubuntu 22.04.3 LTS', osVersion: '22.04', modelRaw: 'RDK X5', hostname: 'rdk-x5', cores: '8', memory: '8 GB', disk: { total: '32G', pct: '40%' }, addresses: ['eth0 192.168.1.23/24'], rosSetups: ['/opt/tros/humble/setup.bash'], vncBinaries: ['x11vnc'], detectedTools: ['/usr/hobot/bin/hrt_model_exec'], tools: ['x11vnc'], uptime: 'up 1 day', hbmTools: ['hrt_model_exec'] } },
+    { id: 'dev-2', name: 'S100 board', host: '192.168.1.50', port: 22, username: 'root', authMode: 'password', hasSecret: false, state: 'offline', lastError: '', lastErrorCode: null, profile: null, credentialsMissing: true }
+  ],
 }
 
-test('bundle registers the expected module id and plugin shape', () => {
+test('bundle registers module id, injects the right-sidebar services, and contributes four tab types + chip + overlay (no sidebar entry / main panel)', () => {
   const { registered } = loadBundle()
   assert.equal(registered.id, 'dsh-rdkstudio')
-  const ctx = { locale: { getLocale: () => ({ active: 'zh-CN' }), subscribe: () => () => {} }, connection: {}, slots: { inject: () => () => {}, register: () => () => {} }, effect: (fn) => { fn(); return () => {} }, inject: () => {} }
   const plugin = registered.factory((name) => { if (name === 'react') return React; throw new Error('unexpected require ' + name) })
-  assert.equal(typeof plugin.apply, 'function'); assert.deepEqual(Array.from(plugin.inject), ['slots', 'locale', 'connection'])
-  plugin.apply(ctx) // registers slots via ctx.slots.inject (our stub just returns disposer)
+  assert.equal(typeof plugin.apply, 'function')
+  assert.deepEqual(Array.from(plugin.inject), ['slots', 'locale', 'connection', 'sidebarRight', 'sidebarRightTabs'])
+  const m = mount()
+  assert.deepEqual(m.types.map(t => t.kind), ['rdk-flash', 'rdk-terminal', 'rdk-files', 'rdk-vnc'], 'four tab kinds')
+  assert.deepEqual(m.types.map(t => t.id), ['dsh-rdkstudio/flash', 'dsh-rdkstudio/terminal', 'dsh-rdkstudio/files', 'dsh-rdkstudio/vnc'])
+  for (const t of m.types) {
+    assert.equal(t.priority, 'extension')
+    assert.equal(typeof t.title, 'function'); assert.ok(t.title().length > 0)
+    assert.equal(t.guide.length, 1); assert.equal(t.guide[0].id, 'open'); assert.equal(typeof t.guide[0].order, 'number')
+    assert.equal(typeof t.guide[0].title, 'function'); assert.equal(typeof t.guide[0].description, 'function'); assert.equal(typeof t.guide[0].icon, 'function')
+  }
+  assert.deepEqual(m.types.map(t => t.guide[0].order), [40, 41, 42, 43], 'RDK cards come after the built-in Start cards (files 10, terminal 20, browser 30)')
+  const names = m.regs.map(r => r.opts.name)
+  assert.equal(names.filter(n => n === 'sidebar.right.pane.tab').length, 4)
+  assert.equal(names.filter(n => n === 'sidebar.right.pane.tab.title').length, 4)
+  assert.equal(names.includes('conversation.input.left'), true)
+  assert.equal(names.includes('shell.overlay'), true)
+  assert.equal(names.includes('sidebar.panellist'), false, 'no left-sidebar entry any more')
+  assert.equal(names.includes('main'), false, 'the main panel is no longer replaced')
+  // guide card icon renders
+  assert.match(renderToStaticMarkup(React.createElement(m.types[0].guide[0].icon, { size: 22 })), /<svg/)
 })
 
 test('locale subscription calls RDKI18N.setLocale + RDK_STORE.setLocale, bumps localeRev and safely disposes', () => {
   function applyBundle(subscribeImpl) {
-    const sandbox = { __ModuleLoader__: { load(def) { sandbox.__def = def } }, React, console, setTimeout, clearTimeout, URL, Blob: globalThis.Blob, TextDecoder, TextEncoder, Uint8Array, ArrayBuffer, navigator: { language: 'zh-CN' }, location: { protocol: 'http:', href: 'http://localhost/' }, document: { baseURI: 'http://localhost/', getElementById: () => null, createElement: () => ({ parentNode: null }), head: { appendChild() {}, removeChild() {} } }, fetch: async () => { throw new Error('offline in test') } }
+    const sandbox = { __ModuleLoader__: { load(def) { sandbox.__def = def } }, React, console, setTimeout, clearTimeout, URL: globalThis.URL, Blob: globalThis.Blob, TextDecoder, TextEncoder, Uint8Array, ArrayBuffer, navigator: { language: 'zh-CN' }, location: { protocol: 'http:', href: 'http://localhost/' }, document: contextDoc(), fetch: async () => { throw new Error('offline') } }
     sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox
     vm.createContext(sandbox)
     vm.runInContext(fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8'), sandbox, { filename: 'client.js' })
@@ -72,13 +115,13 @@ test('locale subscription calls RDKI18N.setLocale + RDK_STORE.setLocale, bumps l
     const disposers = []
     const ctx = {
       locale: { getLocale: () => ({ active: 'zh-CN' }), subscribe: (cb) => { callbacks.push(cb); return subscribeImpl() } },
-      connection: {}, slots: { inject: (k, cb) => { cb(); return () => {} }, register: () => () => {} },
+      connection: {}, sidebarRight: { openTab() {} }, sidebarRightTabs: { register: () => () => {} },
+      slots: { inject: (k, cb) => { cb(); return () => {} }, register: () => () => {} },
       effect: (fn) => { const d = fn(); if (typeof d === 'function') disposers.push(d); return () => {} }, inject: () => {},
     }
     plugin.apply(ctx)
     return { sandbox, callbacks, disposers }
   }
-  // disposer returned as a function
   let disposed = 0
   const a = applyBundle(() => () => { disposed++ })
   assert.equal(a.callbacks.length, 1, 'locale listener subscribed')
@@ -86,234 +129,194 @@ test('locale subscription calls RDKI18N.setLocale + RDK_STORE.setLocale, bumps l
   const before = store.getSnapshot().localeRev || 0
   let listenerCalls = 0
   const off = store.subscribe(() => { listenerCalls++ })
-  a.callbacks[0]() // what DSH calls on language switch
+  a.callbacks[0]()
   assert.equal(a.sandbox.__RDK_I18N__.setLocale() > 0, true)
   assert.equal(store.getSnapshot().localeRev, before + 1, 'RDK_STORE.setLocale bumps localeRev → subscribers re-render')
-  assert.ok(listenerCalls >= 1)
-  off()
+  assert.ok(listenerCalls >= 1); off()
   for (const d of a.disposers) d()
   assert.equal(disposed, 1, 'function disposer called')
-  // disposer returned as an object ({dispose} or {unsubscribe}) must not throw or leak
   disposed = 0
   const b = applyBundle(() => ({ dispose() { disposed++ } }))
-  for (const d of b.disposers) d()
-  assert.equal(disposed, 1, 'object dispose() called')
+  for (const d of b.disposers) d(); assert.equal(disposed, 1, 'object dispose() called')
   let unsubscribed = 0
   const c = applyBundle(() => ({ unsubscribe() { unsubscribed++ } }))
-  for (const d of c.disposers) d()
-  assert.equal(unsubscribed, 1, 'object unsubscribe() fallback called')
-  // weird return values must be ignored safely
+  for (const d of c.disposers) d(); assert.equal(unsubscribed, 1, 'object unsubscribe() called')
   const d = applyBundle(() => 'not-a-disposer')
   assert.doesNotThrow(() => { for (const fn of d.disposers) fn() })
 })
 
-test('every tab server-renders from representative state without throwing', () => {
-  const { page, icon, html } = mount()
-  // icon renders
-  assert.match(renderToStaticMarkup(React.createElement(icon, { size: 18 })), /<svg/)
-  const html0 = html()
-  assert.match(html0, /RDK|工作台|Workbench/)
-})
-
-test('UI renders secrets never appear in DOM output (password field value empty, no secret echo)', () => {
-  const { store, html, i18n } = mount({}, 'en')
-  store.onState(clone(sampleState))
-  store.set({ modal: { type: 'add', from: 'overview' } })
-  let out = html()
-  store.set({ modal: null })
-  store.set({ tab: 'overview' })
-  out += html()
-  assert.equal(/type="password"[^>]*value="[^"]+"/.test(out), false)
-  assert.equal(out.includes('super-secret'), false)
-})
-
-test('every tab renders representative live state (online device, flash job, VNC env, dev result) without throwing', () => {
-  const { store, i18n, html } = mount()
+test('tab bodies, titles, chip and overlay server-render from representative live state without throwing', () => {
+  const m = mount()
+  const { store } = m
+  // empty first-run state
+  const empty = clone(sampleState); empty.devices = []; empty.lastDeviceId = null
+  store.onState(empty)
+  assert.match(m.chip(), /rdk-bchip/); assert.ok(m.chip().includes('选择开发板'))
+  for (const kind of ['flash', 'terminal', 'files', 'vnc']) {
+    const out = m.view(kind)
+    assert.ok(out.includes('rdk-tabroot'), kind + ' body has the sidebar root class')
+    if (kind !== 'flash') { assert.ok(out.includes('去添加设备') || out.includes('还没有连接开发板'), kind + ': no-device empty state offers an action') }
+    const title = m.title(kind); assert.ok(title.includes('rdk-tabchip') && /<svg/.test(title), kind + ': title chip has icon + text')
+  }
+  assert.ok(m.view('flash').includes('烧录镜像'), 'flash works without a device (local action)')
+  // online device + running job + verified job
   const state = clone(sampleState)
   state.jobs = [
-    { id: 'flash-1', state: 'running', phase: 'writing', percent: 62.5, bytesDone: 1310720, bytesTotal: 2097152, speedBps: 23000000, etaSec: 3, image: '/Users/x/Downloads/rdk-x5-ubuntu.img.xz', target: { id: 'disk4', node: '/dev/disk4' }, board: 'rdk-x5', dryRun: false, startedAt: Date.now(), log: ['[05:00:00] Job started', '[05:00:01] writing'] },
-    { id: 'flash-0', state: 'done', phase: 'done', percent: 100, bytesDone: 999, bytesTotal: 999, image: 'x.img.gz', target: { id: 'disk5' }, dryRun: true, startedAt: Date.now() - 5000, finishedAt: Date.now() - 1000, log: [] },
-    { id: 'flash-2', state: 'done', phase: 'done', percent: 100, bytesDone: 4194304, bytesTotal: 4194304, image: null, target: { id: 'disk4' }, dryRun: false, verifiedBytes: 4194304, startedAt: Date.now() - 9000, finishedAt: Date.now() - 2000, log: ['done'] },
+    { id: 'flash-1', state: 'running', phase: 'writing', percent: 62.5, bytesDone: 1310720, bytesTotal: 2097152, speedBps: 23000000, etaSec: 3, image: '/Users/x/Downloads/rdk-x5-ubuntu.img.xz', target: { id: 'disk4', node: '/dev/disk4' }, dryRun: false, startedAt: Date.now() - 5000, log: ['writing 62%'] },
+    { id: 'flash-2', state: 'done', phase: 'done', percent: 100, bytesDone: 4194304, bytesTotal: 4194304, image: null, target: { id: 'disk4' }, dryRun: false, verifiedBytes: 4194304, startedAt: Date.now() - 9000, finishedAt: Date.now() - 2000, log: [] },
   ]
   state.vnc = [{ id: 'vnc-1', deviceId: 'dev-1', state: 'connected', width: 1280, height: 720, name: 'RDK-X5', port: 5900, quality: 70 }]
   store.onState(state)
-  const renderHtml = html
-  // overview
-  let out = renderHtml()
-  assert.ok(out.includes('RDK 工作台')); assert.ok(out.includes('RDK X5 Lab')); assert.ok(out.includes('把一块 RDK 开发板') || out.includes('交给'))
-  assert.ok(out.includes('凭据只存本机') && out.includes('文件权限 0600 ✓'), 'storage/permission line on Overview')
-  // devices
-  store.set({ tab: 'devices' }); out = renderHtml(); assert.ok(out.includes('RDK X5 Lab')); assert.ok(out.includes('S100 board')); assert.ok(out.includes('sun55iw3') || out.includes('RDK X5'))
-  assert.ok(out.includes('清除本机凭据'), 'device row offers clearing local credentials')
-  // flash with running job + verified job + targets etc
-  store.setSection('flash', { loaded: true, loading: false, caps: { modes: [{ id: 'tf', available: true }] }, mode: 'tf', targets: [{ id: 'disk4', node: '/dev/disk4', name: 'USB Card Reader', size: 31914983424, bus: 'USB', mounted: false, internal: false }, { id: 'disk0', node: '/dev/disk0', name: 'Apple SSD', size: 500277790720, bus: 'PCI', internal: true }], images: [{ path: '/Users/x/Downloads/rdk-x5-ubuntu22.img.xz', name: 'rdk-x5-ubuntu22.img.xz', size: 1234567890, format: 'xz', boardHint: 'rdk-x5', mtime: 1 }, { path: '/Users/x/Downloads/rdk-s100-fw.tar', name: 'rdk-s100-fw.tar', size: 5000, format: null, boardHint: 'rdk-s100', mtime: 0 }], image: { path: '/Users/x/Downloads/rdk-x5-ubuntu22.img.xz', name: 'rdk-x5-ubuntu22.img.xz', format: 'xz', compressedSize: 1234567890, layout: 'gpt' }, targetId: 'disk4' })
-  store.set({ tab: 'flash' }); out = renderHtml(); assert.ok(out.includes('rdk-x5-ubuntu22.img.xz')); assert.ok(out.includes('USB Card Reader')); assert.ok(out.includes('flash-1')); assert.ok(out.includes('62.5') || out.includes('63') || out.includes('62%')); assert.ok(out.includes('Apple SSD')); assert.ok(out.includes('progressbar'))
+  store.setSection('flash', { loaded: true, loading: false, caps: { modes: [{ id: 'tf', available: true }] }, mode: 'tf', targets: [{ id: 'disk4', node: '/dev/disk4', name: 'USB Card Reader', size: 31 * 1024 * 1024 * 1024, bus: 'USB', removable: true, internal: false }], images: [{ path: '/Users/x/Downloads/rdk-x5-ubuntu22.img.xz', name: 'rdk-x5-ubuntu22.img.xz', format: 'xz', size: 900 * 1024 * 1024, boardHint: 'rdk-x5' }], image: { path: '/Users/x/Downloads/rdk-x5-ubuntu22.img.xz', name: 'rdk-x5-ubuntu22.img.xz', format: 'xz', size: 900 * 1024 * 1024, boardHint: 'rdk-x5' }, targetId: 'disk4', board: 'rdk-x5', dryRun: false, verifyMb: 4, inspect: null, inspectError: '', inspectPath: '', busy: false, err: '' })
+  let out = m.view('flash')
+  assert.ok(out.includes('烧录镜像')); assert.ok(out.includes('RDK X5 Lab'), 'device bar shows the selected board')
+  assert.ok(out.includes('rdk-x5-ubuntu22.img.xz')); assert.ok(out.includes('USB Card Reader')); assert.ok(out.includes('flash-1')); assert.ok(out.includes('writing 62%'))
   assert.ok(out.includes('已验证前 4.0 MB'), 'completed job shows verifiedBytes')
-  assert.equal(/<span class="rdk-pill[^"]*"[^>]*>\s*<\/span>/.test(out), false, 'no empty visual pill (e.g. image without format)')
-  // S-series guidance mode
-  store.setSection('flash', { mode: 's100' }); out = renderHtml(); assert.ok(out.includes('XBurn'))
-  // desktop (connected → canvas + support matrix) and disconnected/error → reconnect button
-  store.set({ tab: 'desktop' }); out = renderHtml(); assert.ok(out.includes('canvas')); assert.ok(out.includes('VNC')); assert.ok(out.includes('支持 RFB 3.3/3.7/3.8'))
-  store.setSection('vnc', { env: '@@bin\nx11vnc\n@@pkg\n@@sock\nX0\n@@listen\n@@disp\n', size: { width: 1280, height: 720 }, quality: 70 }); out = renderHtml(); assert.ok(out.includes('x11vnc'))
+  assert.equal(/<span class="rdk-pill[^"]*"[^>]*>\s*<\/span>/.test(out), false, 'no empty visual pill')
+  store.setSection('flash', { mode: 's100' }); out = m.view('flash'); assert.ok(out.includes('XBurn'), 'S100/S100P guidance in the sidebar tab')
+  // remote desktop: connected → canvas + support matrix; error → reconnect
+  out = m.view('vnc'); assert.ok(out.includes('canvas')); assert.ok(out.includes('远程桌面')); assert.ok(out.includes('支持 RFB 3.3/3.7/3.8'))
+  store.setSection('vnc', { env: '@@bin\nx11vnc\n@@pkg\n@@sock\nX0\n@@listen\n@@disp\n', size: { width: 1280, height: 720 }, quality: 70 }); out = m.view('vnc'); assert.ok(out.includes('x11vnc'))
   store.onState({ ...clone(state), vnc: [{ id: 'vnc-1', deviceId: 'dev-1', state: 'error', error: 'handshake failed' }] })
-  out = renderHtml(); assert.ok(out.includes('重新连接'), 'toolbar shows Reconnect after a VNC error')
-  store.onState({ ...clone(state), vnc: [{ id: 'vnc-1', deviceId: 'dev-1', state: 'connected', width: 1280, height: 720, port: 5900 }] })
-  // terminal (only the selected device tabs are rendered)
-  store.set({ tab: 'terminal' })
+  out = m.view('vnc'); assert.ok(out.includes('重新连接'), 'toolbar shows Reconnect after a VNC error')
+  store.onState(clone(state))
+  // terminal: only the selected device's shells are listed
   store.set({ shellTabs: [{ id: 'sh-a', deviceId: 'dev-1', title: 'A-shell' }, { id: 'sh-b', deviceId: 'dev-2', title: 'B-shell' }], activeShell: 'sh-a' })
-  out = renderHtml(); assert.ok(out.includes('A-shell')); assert.ok(!out.includes('B-shell')); assert.ok(out.includes('新建终端'))
-  // files (per-device cache + truncated readonly preview)
-  store.set({ tab: 'files' }); store.setFiles('dev-1', { path: '/userdata', entries: [{ name: 'models', isDir: true, size: 4096 }, { name: 'demo.py', isDir: false, size: 2345 }], err: '', loading: false, msg: '', previewName: '', preview: null, previewTruncated: false, loadedForDevice: 'dev-1' })
-  out = renderHtml(); assert.ok(out.includes('models')); assert.ok(out.includes('demo.py')); assert.ok(out.includes('2.3 KiB') || out.includes('2345'))
-  store.setFiles('dev-1', { previewName: '/userdata/demo.py', preview: 'print(1)', previewTruncated: false }); out = renderHtml(); assert.ok(out.includes('textarea'))
-  store.setFiles('dev-1', { previewName: '/userdata/big.log', preview: 'truncated', previewTruncated: true }); out = renderHtml()
+  out = m.view('terminal'); assert.ok(out.includes('A-shell')); assert.ok(!out.includes('B-shell')); assert.ok(out.includes('新建终端'))
+  // files: per-device cache + truncated readonly preview
+  store.setFiles('dev-1', { path: '/userdata', entries: [{ name: 'models', isDir: true, size: 4096 }, { name: 'demo.py', isDir: false, size: 2345 }], err: '', loading: false, msg: '', loadedForDevice: 'dev-1', previewName: '', preview: null, previewTruncated: false, uploadLocal: '', uploadRemote: '', downloadPath: '', busy: false })
+  out = m.view('files'); assert.ok(out.includes('models')); assert.ok(out.includes('demo.py')); assert.ok(out.includes('2.3 KiB') || out.includes('2345')); assert.ok(out.includes('文件'))
+  store.setFiles('dev-1', { previewName: '/userdata/demo.py', preview: 'print(1)', previewTruncated: false }); out = m.view('files'); assert.ok(out.includes('textarea'))
+  store.setFiles('dev-1', { previewName: '/userdata/big.log', preview: 'truncated', previewTruncated: true }); out = m.view('files')
   assert.ok(out.includes('只读预览'), 'truncated preview shows the read-only hint')
   assert.match(out, /<button[^>]*disabled=""[^>]*>保存<\/button>/, 'save is disabled for a truncated preview')
-  // develop
-  store.set({ tab: 'develop' }); store.setDev('dev-1', { loading: false, err: '', action: 'env', result: { deviceId: 'dev-1', action: 'env', code: 0, stdout: '/opt/tros/humble/setup.bash\n---\nROS_DISTRO=humble', stderr: '' } }); out = renderHtml()
-  assert.ok(out.includes('ROS_DISTRO=humble')); assert.ok(out.includes('exit 0')); assert.ok(out.includes('结果属于 RDK X5 Lab'))
-  // modal add: password reveal toggle + aria-label, host field, no prefilled password
-  store.set({ modal: { type: 'add', from: 'overview' } }); out = renderHtml(); assert.ok(out.includes('role="dialog"')); assert.ok(out.includes('rdk-host')); assert.ok(out.includes('aria-label="显示密码"'), 'password reveal toggle present')
+  // english locale for the whole set
+  m.i18n._locale = () => 'en-US'
+  for (const kind of ['flash', 'terminal', 'files', 'vnc']) {
+    const en = m.view(kind); assert.equal(/[\u3400-\u9fff]/.test(en), false, `${kind} English rendering must not contain Chinese text`)
+  }
+  assert.equal(/[\u3400-\u9fff]/.test(m.chip() + m.overlay()), false, 'chip and overlay in English have no CJK')
+  assert.ok(m.types[0].guide[0].title().length > 0)
+})
+
+test('secrets never appear in DOM output (password inputs are empty on open, no secret echo)', () => {
+  const m = mount({}, 'en')
+  m.store.onState(clone(sampleState))
+  m.store.set({ modal: { type: 'add', from: 'chip' } })
+  let out = m.overlay()
   assert.equal(/type="password"[^>]*value="[^"]+"/.test(out), false)
-  // edit modal offers "clear local credentials"
-  store.set({ modal: { type: 'edit', id: 'dev-1', host: '192.168.1.23', username: 'root', name: 'RDK X5 Lab', port: '22', password: '', privateKey: '', passphrase: '', modelOverride: '', hasSecret: true } }); out = renderHtml()
-  assert.ok(out.includes('清除本机凭据')); assert.ok(out.includes('自动探测'))
-  // flash confirm modal
-  store.set({ modal: null }); store.setSection('flash', { confirm: true, confirmText: 'disk4', err: '' }); out = renderHtml(); assert.ok(out.includes('alertdialog')); assert.ok(out.includes('永久清空') || out.includes('permanently erases'))
-  // english locale
-  i18n._locale = () => 'en-US'; const outEn = renderHtml(); assert.ok(outEn.includes('Write to this TF card?')); assert.ok(outEn.includes('Cancel'))
-  assert.equal(/[\u3400-\u9fff]/.test(outEn), false, 'English rendering must not contain Chinese text')
+  assert.equal(out.includes('super-secret'), false)
+  m.store.set({ modal: { type: 'edit', id: 'dev-1', host: '192.168.1.23', username: 'root', name: 'RDK X5 Lab', port: '22', password: '', privateKey: '', passphrase: '', modelOverride: '', hasSecret: true } })
+  out = m.overlay()
+  assert.ok(out.includes('Clear local credentials'), 'edit modal offers clearing local credentials'); assert.ok(out.includes('Auto-detect'))
+  m.store.set({ modal: null })
+  for (const kind of ['flash', 'terminal', 'files', 'vnc']) assert.equal(m.view(kind).includes('super-secret'), false)
 })
 
-test('no-device Overview shows the 3-step onboarding (zh) and every feature tab offers an actionable "add device" button', () => {
-  const { store, html } = mount()
-  const empty = clone(sampleState); empty.devices = []; empty.lastDeviceId = null; empty.vnc = []; empty.jobs = []
-  store.onState(empty)
-  let out = html()
-  assert.ok(out.includes('三步开始'))
-  assert.ok(out.includes('添加并连接开发板'))
-  assert.ok(out.includes('自动体检生成设备档案'))
-  assert.ok(out.includes('交给 DeepSeek 或进入页签'))
-  assert.ok(out.includes('去添加设备'), 'onboarding primary action')
-  assert.ok(out.includes('先看烧录指引'), 'flash guide entry without a device')
-  assert.ok(out.includes('完整健康检查'), 'quick assistant chips stay available')
-  assert.equal(/<span class="rdk-pill[^"]*"[^>]*>\s*<\/span>/.test(out), false, 'no empty pill in the empty state')
-  for (const tab of ['terminal', 'files', 'desktop', 'develop']) {
-    store.set({ tab }); out = html()
-    assert.ok(out.includes('去添加设备'), `${tab}: no-device empty state offers an add-device action`)
-    assert.ok(out.includes('还没有连接开发板'), `${tab}: no-device hint shown`)
+test('offline device: every board tab shows the offline state with a reconnect action instead of a dead surface', () => {
+  const m = mount()
+  m.store.onState(clone(sampleState))
+  m.store.set({ selectedId: 'dev-2' }) // offline device
+  for (const kind of ['terminal', 'files', 'vnc']) {
+    const out = m.view(kind)
+    assert.ok(out.includes('S100 board 当前不在线'), `${kind}: names the offline board`)
+    assert.ok(out.includes('重新连接'), `${kind}: offers reconnect`)
   }
-  // Devices page empty state
-  store.set({ tab: 'devices' }); out = html()
-  assert.ok(out.includes('添加第一台 RDK 设备'))
-  // First-run Overview in English too
-  const m2 = mount({}, 'en-US'); m2.store.onState(clone(empty)); out = m2.html()
-  assert.ok(out.includes('Start in three steps')); assert.ok(out.includes('Add and connect your board')); assert.ok(out.includes('Add a device'))
+  // flash is a local action and stays usable with an offline board selected
+  assert.ok(m.view('flash').includes('烧录镜像'))
 })
 
-test('offline devices get actionable "back to Devices" buttons on terminal/files/desktop/develop', () => {
-  const { store, html } = mount()
-  const state = clone(sampleState)
-  store.onState(state)
-  store.set({ selectedId: 'dev-2' }) // offline device from sampleState
-  for (const tab of ['terminal', 'files', 'desktop', 'develop']) {
-    store.set({ tab }); const out = html()
-    assert.ok(out.includes('回设备页重新连接'), `${tab}: offline state offers reconnect-on-Devices action`)
-    assert.ok(out.includes('S100 board'), `${tab}: names the offline device`)
-    assert.ok(out.includes('当前离线'), `${tab}: offline explanation`)
-  }
-  // The offline action navigates to the Devices tab.
-  store.set({ tab: 'devices' }); assert.ok(html().includes('设备'))
-})
-
-test('WebSocket banner reflects reconnecting / gaveup / connecting states and exposes retry buttons', () => {
-  const { store, html } = mount()
-  store.onState(clone(sampleState))
-  store.set({ ws: 'reconnecting', wsAttempt: 2 })
-  let out = html()
-  assert.ok(out.includes('正在重连'))
-  assert.ok(out.includes('第 2 次'))
-  assert.ok(out.includes('立即重试'))
-  assert.ok(out.includes('ws.retryNow') === false)
-  store.set({ ws: 'gaveup', wsAttempt: 6 }); out = html()
-  assert.ok(out.includes('实时连接已断开'))
-  assert.ok(out.includes('重试连接'))
-  assert.ok(out.includes('检查 DSH 是否正在运行'))
-  store.set({ ws: 'connecting' }); out = html()
-  assert.ok(!out.includes('实时连接已断开'))
-  assert.ok(!out.includes('立即重试'))
-  store.set({ ws: 'open' }); out = html()
+test('WebSocket state banner (Caret) appears inside tab bodies for reconnecting / gaveup / connecting / open', () => {
+  const m = mount()
+  m.store.onState(clone(sampleState))
+  m.store.set({ ws: 'reconnecting', wsAttempt: 2 })
+  let out = m.view('flash')
+  assert.ok(out.includes('正在重连')); assert.ok(out.includes('第 2 次')); assert.ok(out.includes('立即重试')); assert.ok(out.includes('ws.retryNow') === false)
+  m.store.set({ ws: 'gaveup', wsAttempt: 6 }); out = m.view('terminal')
+  assert.ok(out.includes('实时连接已断开')); assert.ok(out.includes('重试连接')); assert.ok(out.includes('检查 DSH 是否正在运行'))
+  m.store.set({ ws: 'connecting' }); out = m.view('files')
+  assert.ok(!out.includes('实时连接已断开')); assert.ok(!out.includes('立即重试'))
+  m.store.set({ ws: 'open' }); out = m.view('flash')
   assert.ok(!out.includes('正在重连'))
 })
 
-test('multi-device isolation: files / dev results / terminal tabs never leak from the previously selected device', async () => {
-  const { store, html } = mount()
-  const st = clone(sampleState)
-  st.devices[1].state = 'online'
-  st.devices[1].credentialsMissing = false
-  st.lastDeviceId = 'dev-1'
-  store.onState(st)
-  store.setFiles('dev-1', { path: '/a', entries: [{ name: 'only-dev1.txt', isDir: false, size: 1 }], loadedForDevice: 'dev-1', loading: false, err: '', previewName: '' })
-  store.setFiles('dev-2', { path: '/b', entries: [{ name: 'only-dev2.txt', isDir: false, size: 2 }], loadedForDevice: 'dev-2', loading: false, err: '', previewName: '' })
-  store.setDev('dev-1', { action: 'env', loading: false, err: '', result: { deviceId: 'dev-1', action: 'env', code: 0, stdout: 'STDOUT-DEV1-ONLY', stderr: '' } })
-  store.setDev('dev-2', { action: 'env', loading: false, err: '', result: { deviceId: 'dev-2', action: 'env', code: 0, stdout: 'STDOUT-DEV2-ONLY', stderr: '' } })
-  store.set({ shellTabs: [{ id: 'sh-a', deviceId: 'dev-1', title: 'A-shell' }, { id: 'sh-b', deviceId: 'dev-2', title: 'B-shell' }], activeShell: 'sh-a' })
-  // dev-1 selected
-  store.set({ tab: 'files' }); let out = html()
-  assert.ok(out.includes('only-dev1.txt')); assert.ok(!out.includes('only-dev2.txt'))
-  store.set({ tab: 'develop' }); out = html()
-  assert.ok(out.includes('STDOUT-DEV1-ONLY')); assert.ok(!out.includes('STDOUT-DEV2-ONLY')); assert.ok(out.includes('结果属于 RDK X5 Lab'))
-  store.set({ tab: 'terminal' }); out = html()
-  assert.ok(out.includes('A-shell')); assert.ok(!out.includes('B-shell'))
-  // switch to dev-2 while its cached data is already present
-  await store.selectDevice('dev-2')
-  assert.equal(store.getSnapshot().selectedId, 'dev-2')
-  assert.equal(store.getSnapshot().activeShell, 'sh-b', 'activeShell switches to the target device first tab')
-  store.set({ tab: 'files' }); out = html()
-  assert.ok(out.includes('only-dev2.txt')); assert.ok(!out.includes('only-dev1.txt'))
-  assert.ok(out.includes('/b') || out.includes('only-dev2.txt'))
-  store.set({ tab: 'develop' }); out = html()
-  assert.ok(out.includes('STDOUT-DEV2-ONLY')); assert.ok(!out.includes('STDOUT-DEV1-ONLY')); assert.ok(out.includes('结果属于 S100 board'))
-  store.set({ tab: 'terminal' }); out = html()
-  assert.ok(out.includes('B-shell')); assert.ok(!out.includes('A-shell'))
-  // switching back shows dev-1's cached entries again (not cleared)
-  await store.selectDevice('dev-1')
-  store.set({ tab: 'files' }); out = html()
-  assert.ok(out.includes('only-dev1.txt')); assert.ok(!out.includes('only-dev2.txt'))
+test('multi-device isolation: files / terminal tabs never leak from the previously selected device', async () => {
+  const m = mount()
+  const st = clone(sampleState); st.devices[1].state = 'online'; st.devices[1].credentialsMissing = false; st.lastDeviceId = 'dev-1'
+  m.store.onState(st)
+  m.store.setFiles('dev-1', { path: '/a', entries: [{ name: 'only-dev1.txt', isDir: false, size: 1 }], loadedForDevice: 'dev-1', loading: false, err: '', previewName: '' })
+  m.store.setFiles('dev-2', { path: '/b', entries: [{ name: 'only-dev2.txt', isDir: false, size: 2 }], loadedForDevice: 'dev-2', loading: false, err: '', previewName: '' })
+  m.store.set({ shellTabs: [{ id: 'sh-a', deviceId: 'dev-1', title: 'A-shell' }, { id: 'sh-b', deviceId: 'dev-2', title: 'B-shell' }], activeShell: 'sh-a' })
+  let out = m.view('files'); assert.ok(out.includes('only-dev1.txt')); assert.ok(!out.includes('only-dev2.txt'))
+  out = m.view('terminal'); assert.ok(out.includes('A-shell')); assert.ok(!out.includes('B-shell'))
+  await m.store.selectDevice('dev-2')
+  assert.equal(m.store.getSnapshot().selectedId, 'dev-2')
+  assert.equal(m.store.getSnapshot().activeShell, 'sh-b', 'activeShell switches to the target device first tab')
+  out = m.view('files'); assert.ok(out.includes('only-dev2.txt')); assert.ok(!out.includes('only-dev1.txt'))
+  out = m.view('terminal'); assert.ok(out.includes('B-shell')); assert.ok(!out.includes('A-shell'))
+  await m.store.selectDevice('dev-1')
+  out = m.view('files'); assert.ok(out.includes('only-dev1.txt')); assert.ok(!out.includes('only-dev2.txt'))
 })
 
-test('credentials/data card, insecure permissions, corrupt-state warning and lastErrorCode localization', () => {
-  const { store, i18n, html } = mount()
+test('board chip menu (overlay): lists devices, opens the right-sidebar tabs through the host controller, closes on Escape/outside click', () => {
+  const m = mount()
+  m.store.onState(clone(sampleState))
+  m.store.set({ chipMenu: { open: true, rect: { left: 100, top: 300, bottom: 328 } } })
+  const out = m.overlay()
+  assert.ok(out.includes('data-rdk-menu="board"')); assert.ok(out.includes('RDK X5 Lab')); assert.ok(out.includes('S100 board')); assert.ok(out.includes('添加开发板')); assert.ok(out.includes('烧录…')); assert.ok(out.includes('终端…')); assert.ok(out.includes('板端文件…')); assert.ok(out.includes('远程桌面…'))
+  // opening a tab from the menu goes through the host sidebarRight controller with the RDK kind
+  for (const label of ['烧录…', '终端…', '板端文件…', '远程桌面…', '添加开发板']) assert.ok(out.includes(label), 'menu offers ' + label)
+  // simulate the menu button handler directly: find the menu component and click via React handler is not possible in SSR;
+  // call the exported helper the menu uses.
+  for (const [menuKind, tabKind] of [['flash', 'rdk-flash'], ['terminal', 'rdk-terminal'], ['files', 'rdk-files'], ['desktop', 'rdk-vnc']]) assert.equal(m.views.TAB_KINDS[menuKind], tabKind, 'board-menu button maps to a registered tab kind: ' + menuKind)
+  assert.equal(m.store.openSidebarTab('rdk-flash'), true)
+  assert.deepEqual(m.opened.map(o => o.kind), ['rdk-flash'])
+  // state-driven close (what Escape / outside click do)
+  m.store.set({ chipMenu: null }); assert.equal(m.overlay().includes('data-rdk-menu="board"'), false)
+  // without the host controller the helper reports a problem instead of throwing
+  m.ctx.sidebarRight.openTab = undefined
+  assert.equal(m.store.openSidebarTab('rdk-vnc'), false)
+})
+
+test('overlay modals: add / edit device forms, remove, clear-secret, clear-all and the flash confirm dialog render in the frame-wide root', () => {
+  const m = mount()
+  const st = clone(sampleState); m.store.onState(st)
+  m.store.set({ modal: { type: 'add', from: 'chip' } }); let out = m.overlay()
+  assert.ok(out.includes('role="dialog"')); assert.ok(out.includes('rdk-host')); assert.ok(out.includes('aria-label="显示密码"'))
+  m.store.set({ modal: { type: 'remove', id: 'dev-1', name: 'RDK X5 Lab' } }); out = m.overlay(); assert.ok(out.includes('移除'))
+  m.store.set({ modal: { type: 'clear-secret', id: 'dev-1', name: 'RDK X5 Lab' } }); out = m.overlay(); assert.ok(out.includes('alertdialog')); assert.ok(out.includes('清除'))
+  m.store.set({ modal: { type: 'clear-all-secrets' } }); out = m.overlay(); assert.ok(out.includes('alertdialog'))
+  m.store.set({ modal: null }); m.store.setSection('flash', { targets: [{ id: 'disk4', node: '/dev/disk4', name: 'USB Card Reader', size: 31 * 1024 * 1024 * 1024, bus: 'USB', removable: true, internal: false }], image: { name: 'rdk-x5-ubuntu22.img.xz', path: '/x/rdk-x5-ubuntu22.img.xz' }, targetId: 'disk4', confirm: true, confirmText: 'disk4', err: '' })
+  out = m.overlay(); assert.ok(out.includes('alertdialog')); assert.ok(out.includes('永久清空') || out.includes('永久清除') || out.includes('清空'))
+  m.i18n._locale = () => 'en-US'; out = m.overlay(); assert.ok(out.includes('Write to this TF card?')); assert.ok(out.includes('Cancel')); assert.equal(/[\u3400-\u9fff]/.test(out), false, 'English overlay has no Chinese')
+})
+
+test('errorText + chip/menu copy is localized from stable codes (board menu edit hint, reconnect copy)', () => {
+  const m = mount()
   const st = clone(sampleState)
-  store.onState(st); store.set({ tab: 'devices' })
-  let out = html()
-  assert.ok(out.includes('凭据只存本机'))
-  assert.ok(out.includes('文件权限 0600 ✓'))
-  assert.ok(out.includes('/Users/x/.dsh/rdkstudio/state.json'))
-  // insecure permissions + corrupt backup warning
-  store.onState({ ...clone(st), storage: { ...st.storage, mode: '0644', secure: false, corruptBackup: '/Users/x/.dsh/rdkstudio/state.json.corrupt-123' } })
-  out = html()
-  assert.ok(out.includes('过宽')); assert.ok(out.includes('状态文件曾损坏')); assert.ok(out.includes('state.json.corrupt-123'))
-  // device error localized from lastErrorCode (not the raw server message)
-  const stErr = clone(sampleState)
-  stErr.devices[0].state = 'error'; stErr.devices[0].lastError = 'raw server message'; stErr.devices[0].lastErrorCode = 'ssh/auth-failed'
-  store.onState(stErr); out = html()
-  assert.ok(out.includes('SSH 认证失败')); assert.ok(!out.includes('raw server message'))
-  i18n._locale = () => 'en-US'; out = html()
-  assert.ok(out.includes('SSH authentication failed')); assert.equal(/[\u3400-\u9fff]/.test(out), false)
-  i18n._locale = () => 'zh-CN'
-  // without a code the server-provided (already localized) lastError is shown as-is
-  const stRaw = clone(sampleState)
-  stRaw.devices[0].state = 'error'; stRaw.devices[0].lastError = '自定义错误原因'; stRaw.devices[0].lastErrorCode = null
-  store.onState(stRaw); out = html()
-  assert.ok(out.includes('自定义错误原因'))
+  st.devices[0].state = 'error'; st.devices[0].lastError = 'raw server message'; st.devices[0].lastErrorCode = 'ssh/auth-failed'
+  m.store.onState(st)
+  m.store.set({ chipMenu: { open: true, rect: { left: 100, top: 300, bottom: 328 } } })
+  // The error text is shown by the views via errorText({code,lastError}) — check that localized mapping directly...
+  const shown = m.ui.errorText({ code: st.devices[0].lastErrorCode, message: st.devices[0].lastError })
+  assert.ok(shown.includes('SSH 认证失败')); assert.ok(!shown.includes('raw server message'))
+  // ...and that a view surfaces it for an errored selected board (the VNC/terminal device bar shows the state).
+  let out = m.view('terminal'); assert.ok(out.includes('连接失败'), 'device bar shows the errored state'); assert.ok(out.includes('重新连接'))
+  m.i18n._locale = () => 'en-US'; assert.ok(m.ui.errorText({ code: st.devices[0].lastErrorCode, message: 'raw server message' }).includes('SSH authentication failed'))
+  out = m.overlay(); assert.equal(/[\u3400-\u9fff]/.test(out), false, 'overlay has no Chinese in English mode')
+  m.i18n._locale = () => 'zh-CN'
+  const stRaw = clone(sampleState); stRaw.devices[0].state = 'error'; stRaw.devices[0].lastError = '自定义错误原因'; stRaw.devices[0].lastErrorCode = null
+  m.store.onState(stRaw)
+  // without a code the server-provided (already localized) lastError is shown as-is; with a code the dictionary wins
+  assert.equal(m.ui.errorText({ code: null, message: stRaw.devices[0].lastError }), '自定义错误原因')
+  assert.equal(m.ui.errorText({ code: 'ssh/auth-failed', message: '自定义错误原因' }), m.i18n.zh['errorText.ssh_auth_failed'])
 })
 
 test('host/port validators and errorText helpers are exposed on RDK_UI', () => {
   const { ui, i18n } = mount()
   assert.equal(typeof ui.hostIssue, 'function'); assert.equal(typeof ui.portIssue, 'function'); assert.equal(typeof ui.errorText, 'function')
   assert.equal(ui.hostIssue(''), 'empty'); assert.equal(ui.hostIssue('   '), 'empty')
-  for (const good of ['192.168.1.23', '10.0.0.1', 'rdk.local', 'rdk-x5', 'localhost', 'board_1'.replace('_', '-')]) assert.equal(ui.hostIssue(good), '', `valid host ${good}`)
+  for (const good of ['192.168.1.23', '10.0.0.1', 'rdk.local', 'rdk-x5', 'localhost', 'board-1']) assert.equal(ui.hostIssue(good), '', `valid host ${good}`)
   for (const bad of ['192.168.1.256', '1.2.3', 'bad host', 'a;b', 'a|b', '`id`', '$(id)', 'a<b', 'a>b', 'http://x', 'foo/bar', '1.2.3.4.5']) assert.equal(ui.hostIssue(bad), 'invalid', `invalid host ${bad}`)
   for (const good of ['1', '22', '65535']) assert.equal(ui.portIssue(good), '')
   for (const bad of ['', '0', '65536', 'abc', '22.5', '-1']) assert.equal(ui.portIssue(bad), 'invalid', `invalid port ${bad}`)
@@ -322,15 +325,14 @@ test('host/port validators and errorText helpers are exposed on RDK_UI', () => {
 })
 
 test('addDevice + connect failure keeps the saved device and exposes it on the thrown error (saved-but-failed flow)', async () => {
-  const state = clone(sampleState)
-  state.devices = []; state.lastDeviceId = null; state.vnc = []; state.jobs = []
+  const state = clone(sampleState); state.devices = []; state.lastDeviceId = null; state.vnc = []; state.jobs = []
   const calls = []
   const fetch = async (url, opts) => {
     const body = opts && opts.body ? JSON.parse(opts.body) : null
     calls.push({ url, method: opts && opts.method, body })
     const ok = (value) => ({ ok: true, status: 200, json: async () => ({ ok: true, value }) })
     if (url.endsWith('/devices') && opts && opts.method === 'POST') {
-      const d = { id: 'dev-9', name: body.name || body.host, host: body.host, port: 22, username: body.username || 'root', authMode: 'password', hasSecret: !!body.password, state: 'offline', lastError: '', lastErrorCode: null, profile: null, credentialsMissing: false }
+      const d = { id: 'dev-9', name: body.name || body.host, host: body.host, port: 22, username: body.username || 'root', authMode: 'password', hasSecret: !!body.password, state: 'offline', lastError: '' }
       state.devices = [d]; state.lastDeviceId = 'dev-9'
       return ok(d)
     }
@@ -338,22 +340,15 @@ test('addDevice + connect failure keeps the saved device and exposes it on the t
     if (url.endsWith('/devices/connect')) return { ok: true, status: 200, json: async () => ({ ok: false, error: { code: 'ssh/auth-failed', message: 'Authentication failed' } }) }
     return { ok: true, status: 200, json: async () => ({ ok: false, error: { code: 'rdk/not-found', message: 'nope' } }) }
   }
-  const { store } = mount({ fetch })
+  const m = mount({ fetch })
   let err = null
-  try { await store.addDevice({ host: '10.0.0.9', username: 'root', password: 'bad', port: 22, name: 'New board' }, true) } catch (e) { err = e }
-  assert.ok(err, 'addDevice rejects when connect fails')
-  assert.equal(err.code, 'ssh/auth-failed')
-  assert.ok(err.device, 'the thrown error carries the already-saved device')
-  assert.equal(err.device.id, 'dev-9')
-  assert.equal(store.getSnapshot().state.devices.length, 1, 'device record is kept — retrying must not duplicate it')
-  assert.equal(store.getSnapshot().selectedId, 'dev-9')
-  const notices = store.getSnapshot().notices
-  const last = notices[notices.length - 1]
-  assert.ok(last && last.isErr, 'error notice queued')
-  assert.match(last.text, /SSH 认证失败/, 'notice is localized via errorText')
-  // A retry only calls connect on the saved id; no second POST /devices.
+  try { await m.store.addDevice({ host: '10.0.0.9', username: 'root', password: 'bad', port: 22, name: 'New board' }, true) } catch (e) { err = e }
+  assert.ok(err, 'addDevice rejects when connect fails'); assert.equal(err.code, 'ssh/auth-failed'); assert.ok(err.device); assert.equal(err.device.id, 'dev-9')
+  assert.equal(m.store.getSnapshot().state.devices.length, 1, 'device record is kept — retrying must not duplicate it'); assert.equal(m.store.getSnapshot().selectedId, 'dev-9')
+  const notices = m.store.getSnapshot().notices; const last = notices[notices.length - 1]
+  assert.ok(last && last.isErr, 'error notice queued'); assert.match(last.text, /SSH 认证失败/, 'notice is localized via errorText')
   const before = calls.filter(c => c.url.endsWith('/devices') && c.method === 'POST').length
-  await store.connectDevice('dev-9').catch(() => {})
+  await m.store.connectDevice('dev-9').catch(() => {})
   const after = calls.filter(c => c.url.endsWith('/devices') && c.method === 'POST').length
   assert.equal(after, before, 'retry reuses the saved device instead of creating another')
 })

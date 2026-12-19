@@ -224,4 +224,70 @@ button.rdk-item:hover { border-color: color-mix(in srgb, var(--rdk-accent) 45%, 
 .rdk-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; animation: rdkSpin .8s linear infinite; display: inline-block; flex: none; }
 @keyframes rdkSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .rdk-spin { animation: none; } .rdk-dot.connecting { animation: none; } .rdk-progress.indeterminate > i { animation: none; } .rdk-cap, .rdk-card.hoverable, .rdk-btn { transition: none; } }
+
+/* ───────────────── v1.1: right-sidebar tab surfaces ─────────────────
+ * The RDK tabs live inside DSH's right sidebar (≈ 380–480px wide, full height, its own scroll). The rdk-page
+ * class is still the token carrier (light palette + dark overrides + prefers-color-scheme); inside the sidebar it
+ * is only a transparent, full-height flex host (.rdk-tabroot) — surfaces come from the host tokens.
+ */
+.rdk-tabroot { height: 100%; min-height: 0; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.rdk-tabroot.rdk-page { padding: 0; background: transparent; overflow: hidden; }
+.rdk-pane { height: 100%; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 14px; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; }
+.rdk-pane.rdk-pane-fill { overflow-y: auto; }
+.rdk-pane > * { flex: none; }
+.rdk-pane .rdk-card { padding: 12px; border-radius: 12px; }
+.rdk-pane .rdk-title { font-size: 17px; }
+.rdk-pane .rdk-sub { margin: 2px 0 0; font-size: 12px; }
+.rdk-pane .rdk-h2 { font-size: 13.5px; }
+.rdk-pane .rdk-input, .rdk-pane .rdk-select { font-size: 13px; }
+.rdk-pane .rdk-btn { white-space: nowrap; }
+.rdk-pane .rdk-grid2 { gap: 10px; }
+.rdk-pane .rdk-kv { grid-template-columns: 1fr; gap: 6px; }
+.rdk-pane .rdk-file-row { grid-template-columns: 1fr 70px 76px; gap: 6px; padding: 6px 6px; font-size: 12.5px; }
+.rdk-pane .rdk-item { padding: 8px 9px; gap: 8px; }
+.rdk-pane .rdk-pre { max-height: 220px; font-size: 12px; }
+
+.rdk-devbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 28px; }
+.rdk-devbar .rdk-grow { flex: 1 1 auto; }
+.rdk-cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rdk-cards2 .rdk-mode { padding: 10px !important; gap: 4px !important; }
+.rdk-cards2 .rdk-mode strong { font-size: 13px; }
+.rdk-cards2 .rdk-mode .rdk-who { font-size: 11.5px; }
+
+/* terminal pane fills the available height */
+.rdk-term-pane { overflow: hidden; }
+.rdk-term-wrap.rdk-term-wrap-fill { flex: 1 1 auto; height: auto; min-height: 200px; }
+.rdk-empty-inline { height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: var(--dsw-alias-label-secondary); }
+
+/* VNC pane: the stage takes the remaining height of the sidebar tab */
+.rdk-vnc-pane { overflow: hidden; }
+.rdk-vnc-pane .rdk-vnc-stage.rdk-vnc-stage-fill { flex: 1 1 auto; height: auto; min-height: 220px; }
+.rdk-vnc-pane .rdk-vnc-overlay { padding: 14px; gap: 8px; }
+.rdk-vnc-pane .rdk-vnc-support { font-size: 11.5px; line-height: 1.45; }
+
+/* composer chip (conversation.input.left) */
+.rdk-chipwrap { display: inline-flex; align-items: center; }
+.rdk-bchip { appearance: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; max-width: 200px; }
+.rdk-bchip:hover { color: var(--dsw-alias-label-primary); border-color: var(--rdk-accent-border); }
+.rdk-bchip.online { color: var(--dsw-alias-label-primary); }
+.rdk-bchip:focus-visible { outline: 2px solid var(--rdk-accent); outline-offset: 1px; }
+.rdk-bchip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+.rdk-bchip .rdk-dot { width: 7px; height: 7px; }
+
+/* board menu + overlays: fixed-position layer teleported into the frame-wide overlay root */
+.rdk-overlay { position: fixed; inset: 0; z-index: 2000; pointer-events: none; overflow: visible; padding: 0; height: auto; width: auto; background: transparent; }
+.rdk-overlay > * { pointer-events: auto; }
+.rdk-chipmenu { position: fixed; z-index: 2050; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l2); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.28); padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: min(70vh, 520px); overflow-y: auto; box-sizing: border-box; font-size: 13px; line-height: 1.45; }
+.rdk-chipmenu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rdk-chipmenu .rdk-list { gap: 4px; }
+.rdk-chipmenu .rdk-item { padding: 7px 8px; border-radius: 10px; }
+.rdk-itembtn { appearance: none; border: none; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rdk-itembtn:hover { color: var(--rdk-accent); }
+.rdk-chipmenu .rdk-small { font-size: 11.5px; }
+.rdk-modal { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
+.rdk-mask { position: fixed; inset: 0; z-index: 2000; }
+.rdk-toast { position: fixed; z-index: 2100; }
+.rdk-tabchip { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.rdk-tabchip > span { overflow: hidden; text-overflow: ellipsis; }
+
 `

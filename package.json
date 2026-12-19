@@ -1,6 +1,6 @@
 {
   "name": "dsh-rdkstudio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "RDK Workbench — an AI-native workbench for D-Robotics RDK X/S boards as a DeepSeek Harness plugin: SSH devices with auto-probe, TF image flashing, VNC remote desktop over an SSH tunnel, xterm terminal, SFTP files, TROS/ROS 2 & BPU checks, and eleven rdk_* agent tools.",
   "license": "MIT",
   "author": "Qiaolong Li <qiaolong.li@d-robotics.cc>",
@@ -67,8 +67,7 @@
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-client-ui-layout",
-        "@deepseek-ai/dsh-client-ui-sidebar"
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
       ]
     }
   },

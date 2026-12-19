@@ -5,7 +5,9 @@ It brings board bring-up, image flashing, a VNC remote desktop, a terminal, file
 
 > English | [简体中文](README.zh-CN.md)
 
-**Version** 1.0.0 · **License** [MIT](LICENSE) · **Requires** DeepSeek Harness `0.3.0-rc.3` (declared `engines.dsh: ^0.3.0-rc.3`) · Node `>=20.14` for development.
+**Version** 1.1.0 · **License** [MIT](LICENSE) · **Requires** DeepSeek Harness `0.3.0-rc.3` (declared `engines.dsh: ^0.3.0-rc.3`) · Node `>=20.14` for development.
+
+> **1.1.0 layout**: RDK Workbench now lives *inside the conversation page* — no separate app, no left-sidebar entry, no replaced main panel. Right-sidebar Start cards, composer Board chip and in-sidebar tabs; the Host engine, routes and eleven `rdk_*` tools are unchanged.
 
 ---
 
@@ -18,19 +20,28 @@ RDK Studio-style tools are traditionally menu-driven desktops built for humans. 
 - **Safety where it matters.** Real TF writes refuse internal disks and S-series boards, support dry runs and optional read-back verification; the S-series XBurn and eMMC flows are guidance-only and never silently `dd`. Flashing is always confirmed by typing the target disk id.
 - **Credentials stay local.** SSH passwords/keys live only in `$DSH_HOME/rdkstudio/state.json` (mode `0600`) on your machine and never appear in chat, tool results, logs or the API. The UI and API are served under DSH's own authenticated `/api/rdkstudio` routes.
 
-## What you get
+## What you get (1.1.0 — in the conversation)
 
-A sidebar entry **RDK Workbench** (安装/启用后出现在左侧栏，功能名「RDK 工作台」) opening a panel with seven tabs:
+You stay in the normal DSH conversation page. The plugin adds three small things to it:
 
-| Tab | What it does |
-|---|---|
-| **Overview / 概览** | One-form “Add device → Connect & inspect”. Three-step onboarding when no device exists. A "Next step — let DeepSeek do it" composer with quick goals (full health check, check TROS/ROS 2, plan model deployment, check Wi-Fi, troubleshoot remote desktop). Shows the inspected device profile. |
-| **Devices / 设备** | Saved devices with live state (online / connecting / offline / error + reason), reconnect, edit, remove, **clear credentials stored on this machine**, inspect again; full device profile (board, chip guess, OS, kernel, arch, cores, memory, root disk, hostname, addresses, ROS/TROS setup scripts & `ros2` availability, VNC binaries, `hrt_model_exec`/BPU helpers, RDK release, uptime, raw DTB model). Shows state-file permission status. |
-| **Flash image / 烧录镜像** | Medium matrix: **TF/SD card** (RDK X3/X5, executable here) · eMMC (guidance) · **S100/S100P XBurn** (guidance) · **S600 standalone XBurn** (guidance). TF wizard: ① choose image (scanned `.img` / `.img.xz` / `.img.gz` or absolute path, read-only inspect for format/layout/board hint) → ② choose a **removable** target → ③ board hint / read-back verification size / **dry run** / write with type-the-target-id confirmation. Live progress, speed, ETA, log, cancel; completed jobs show verified bytes. |
-| **Remote desktop / 远程桌面** | Built-in RFB (VNC) client tunneled through the device's SSH connection (`direct-tcpip`, tries board-local `127.0.0.1:5900–5905`; no extra exposed port). VNC password (not the SSH password), quality slider 15–95, fit / actual size, view-only, send clipboard text, Ctrl+Alt+Del, keyboard & mouse (buttons, wheel, drag), board VNC environment check. Supports RFB 3.3/3.7/3.8, security None and VNCAUTH, encodings Raw / Hextile / ZRLE / CopyRect / DesktopSize. Not supported: Tight/JPEG encodings, VeNCrypt/TLS. |
-| **Terminal / 终端** | xterm.js (vendored, loaded lazily from the owner-only plugin route) attached to a persistent SSH shell per tab. Multiple tabs, independent state; deep-links with TROS hint. |
-| **Files / 文件** | SFTP browse, preview/edit/save text files (read-only protection when a preview was truncated), upload local → board with progress events, download board → local. |
-| **RDK development / RDK 开发** | Scenario cards that hand the goal to DeepSeek (TROS/ROS 2, BPU model deployment, logs & troubleshooting, network/Wi-Fi) plus one-click read-only checks: `env`, `topics`, `nodes`, `hbm`, logs, network. |
+1. **Right-sidebar cards + tabs** — with the right sidebar open, the Start page lists (after the built-in Workspace files / New terminal / Browser cards):
+
+   | Card | What opens in the right sidebar |
+   |---|---|
+   | **RDK flash** | The TF/SD flashing wizard: medium matrix (**TF/SD** executable · eMMC guidance · **S100/S100P XBurn** guidance · **S600 XBurn** guidance), ① image scan/pick + read-only inspect (format, layout, board hint) → ② removable target list → ③ board hint, read-back verification, **dry run** or type-the-disk-id confirmed write, live progress/speed/ETA/log/cancel, verified-bytes badge on completion. |
+   | **RDK terminal** | Interactive xterm.js shell over the board's persistent SSH shell (per device; multiple tabs). |
+   | **Board files** | SFTP browser: path bar, directories, preview/edit/save (read-only when a preview was truncated), upload local → board, download board → local. |
+   | **RDK desktop** | Built-in RFB/VNC client tunneled through the board's SSH connection (no extra port): VNC password, quality slider, fit/actual, view-only, clipboard text, Ctrl+Alt+Del, keyboard & mouse; board VNC environment check. RFB 3.3/3.7/3.8 · None/VNCAUTH · Raw/Hextile/ZRLE/CopyRect/DesktopSize (no Tight/JPEG, no VeNCrypt/TLS, no multi-monitor). |
+
+   The tabs open **inside** the right sidebar (drag/float/fullscreen by DSH's own controls), the conversation stays visible on the left. The four cards sit after the built-in ones so the default Start page still leads with files/terminal/browser; the RDK cards are additive.
+
+2. **Board chip in the composer** — a compact `Choose a board` / device-name chip at the left of the composer tool row. Click it for an overlay menu: pick the current board, connect/disconnect/reconnect, inspect again, **edit** (name, port, username, password/key, board override), **clear credentials stored on this machine**, remove, **add a board** (same validated form with password visibility toggle, saved-but-connection-failed retry), and shortcuts to open the four RDK tabs. The menu is rendered in the frame-wide overlay root, so it is never clipped by the composer.
+
+3. **Frame-wide overlays** — device forms, confirmations (remove / clear credentials / flash write) and toasts render in the shell's overlay seat, not inside a tab.
+
+Device state is shared by all of the above: choosing a board in the chip updates every RDK tab (the tab's top strip shows the board, its state and a quick reconnect); an offline board shows a reconnect action instead of a dead surface. Flash stays available without a board (it is a local action); the other three tabs show a "choose a board" empty state with an add action.
+
+**What was removed in 1.1.0**: the left-sidebar **RDK Workbench** entry and the seven-tab full-page panel (Overview / Devices / Flash / Remote desktop / Terminal / Files / RDK development), plus the in-panel AI composer. Overview content moved to the board chip (devices, credentials, profile), and "let DeepSeek do it" is now simply the normal chat composer with the `rdk_*` tools. The Host engine, `/api/rdkstudio/*` routes, WebSocket protocol, 11 tools and saved devices are unchanged.
 
 ### DeepSeek tools (`rdk_*`, eleven)
 
@@ -57,7 +68,7 @@ Example things you can say to DeepSeek in a DSH session with this plugin enabled
 - “用 rdk_ros env/topics/nodes/hbm 查一遍并解释结果。”
 - “rdk_vnc prepare 检查板端 VNC 环境，然后 start 并截图告诉我屏幕上有什么。”
 - “用 rdk_flash 看看本机有哪些烧录模式和镜像；真实写入前先 dryRun 给我看。”
-- Use the **RDK Workbench** panel's AI composer / quick-goal chips to generate these prompts automatically.
+- Or just say it in the chat composer: the board chip already selects the board, and the `rdk_*` tools act on it.
 
 ## Install
 
@@ -87,7 +98,7 @@ or with an agent: call the `plugin_manager` tool with `action: "install_bundle"`
 
 If the bundle is installed but its row is not active, enable it from **Plugins** (turn on `RDK Workbench` / row `rdkstudio-workbench`), or `plugin_manager set_plugin target: "include:rdkstudio-workbench", enabled: true`.
 
-After a successful enable the sidebar shows **RDK Workbench** (RDK 工作台) and the eleven `rdk_*` tools are registered for new sessions. Data lives in `$DSH_HOME/rdkstudio/` (default `~/.dsh/rdkstudio/state.json`).
+After a successful enable, open the **right sidebar** on a conversation page: its Start page shows the four RDK cards (RDK flash · RDK terminal · Board files · RDK desktop), the composer shows the **Board** chip, and the eleven `rdk_*` tools are registered for new sessions. Data lives in `$DSH_HOME/rdkstudio/` (default `~/.dsh/rdkstudio/state.json`).
 
 > **Replacing 0.1.0 (local `@local/dsh-rdkstudio` link)**: remove the old bundle (`plugin_manager remove_bundle target: "@local/dsh-rdkstudio"` or from Plugins), then install `dsh-rdkstudio` as above. Saved devices in `$DSH_HOME/rdkstudio/state.json` are kept (same directory).
 
@@ -113,17 +124,16 @@ Until then `npm view dsh-rdkstudio` returns 404 — this README does not claim a
 
 ### Enable / disable / uninstall
 
-- **Disable**: Plugins → RDK Workbench → Off. Sidebar entry, panel, `/api/rdkstudio/*` routes and all `rdk_*` tools disappear immediately; in-flight SSH/VNC/shell sessions are closed; saved devices stay.
+- **Disable**: Plugins → RDK Workbench → Off. The RDK cards, board chip, overlays, `/api/rdkstudio/*` routes and all `rdk_*` tools disappear immediately; in-flight SSH/VNC/shell sessions are closed; saved devices stay.
 - **Uninstall**: `plugin_manager remove_bundle target: "dsh-rdkstudio"` (or Plugins → Remove). Delete `$DSH_HOME/rdkstudio/` if you also want to erase saved credentials.
 
 ## 30-second start
 
-1. Open **RDK Workbench** in the sidebar → **Overview**.
-2. Enter your board's IP / hostname (and port/user/password under *More options*; official RDK images commonly use `root` / `root` — change it if you did). Credentials are stored only on this machine.
-3. Click **Connect & inspect**. You get a device profile like: RDK S600 · Ubuntu 24.04.5 · Cortex-A78AE ×18 · 24 GB · TROS/ROS 2 Jazzy · x11vnc · `hrt_model_exec` …
-4. Type a goal in **Next step — let DeepSeek do it** (or click a chip such as *Check TROS / ROS 2*) → a new DSH session opens with the prompt in the composer; press **Send**. Or continue by clicking the tabs (Devices / Flash image / Remote desktop / Terminal / Files / RDK development).
+1. Open any conversation (or a New Session) and expand the **right sidebar** (`Open right sidebar` in the conversation header). On its **Start** page you will see **RDK flash**, **RDK terminal**, **Board files** and **RDK desktop** below the built-in cards.
+2. Click the **Board** chip in the composer → **Add board**. Enter your board's IP / hostname, port, user and password (official RDK images commonly use `root` / `root` — use the actual one). Credentials are stored only on this machine. Press **Add & connect**: the device is saved and connected, then a read-only SSH probe fills in the profile (RDK S600 · Ubuntu 24.04.5 · Cortex-A78AE ×18 · 24 GB · TROS/ROS 2 Jazzy · x11vnc · `hrt_model_exec` …).
+3. Pick a card: **RDK flash** to flash a TF card (dry run first), **RDK terminal** for a shell, **Board files** for SFTP, **RDK desktop** for VNC over the SSH tunnel. Or type a goal in the normal chat composer and let DeepSeek use the `rdk_*` tools (e.g. “用 rdk_status 给当前设备做一次完整体检”).
 
-See [docs/USAGE.md](docs/USAGE.md) (中文) for every control, prompt recipes and troubleshooting. An English usage guide is at [docs/USAGE.en.md](docs/USAGE.en.md) when present; otherwise the Chinese manual is the reference.
+See [docs/USAGE.md](docs/USAGE.md) (中文) for every control, prompt recipes and troubleshooting; [docs/USAGE.en.md](docs/USAGE.en.md) is the English guide.
 
 ## Verified status (honest, per release)
 
@@ -133,7 +143,7 @@ Full record: [docs/VERIFICATION.md](docs/VERIFICATION.md); real-board cases: [do
 
 **Real board (RDK S600 sandbox, Ubuntu 24.04.5, TROS/ROS 2 Jazzy, x11vnc 0.9.16)**: on the final engine code `validate-sandbox.mjs` **21/21 steps** and `run-cases.mjs` **8/8 cases** passed — SSH onboarding and auto-probe → `rdk-s600`; `rdk_exec` with TROS sourced; `rdk_ros` env/topics/nodes/hbm; interactive shell; SFTP list/read/write/upload/download; **VNC over the SSH tunnel** to real x11vnc (1024×640, ZRLE, JPEG screenshot); YOLO11n on the BPU (`4.8 ms/frame`, 5 objects) with the annotated result image retrieved via SFTP; and a local flashing dry run of a synthetic `.img.gz`. Real-board testing exposed and fixed six defects that mocks had missed (Jazzy detection, SFTP directory attributes, `/usr/hobot/bin` model tool, ZRLE uses one persistent zlib stream per connection, async ZRLE completion race, x11vnc first-frame delay).
 
-**Real browser (DSH Web 0.3.0-rc.3, isolated profile + browser automation)**: `npm run verify:ui` → **22/22** assertions on the release commit. Seven tabs each assert their own content in dark theme + English; **light theme** is switched through `prefers-color-scheme` emulation and the accent palette re-derives (white on `#3762bc` = 5.78:1); **Simplified Chinese** is switched through the host locale service and is actually rendered (`lang=zh-CN`, title `RDK 工作台`, tabs 概览/设备/烧录镜像/远程桌面/终端/文件/RDK 开发, 0 CJK in English mode); onboarding, empty-host validation (aria-invalid + focus), password visibility toggle, S100 XBurn guidance, reload → WebSocket reconnect, zero console errors. 23 screenshots in `docs/validation/ui/`. Findings from the first real-browser pass, fixed before release: dark-theme contrast (DSH's `--dsw-alias-brand-primary` is near-white in dark mode) → derived accent palette following the host theme; the WebSocket URL passed to `ctx.connection.openWebSocket` needed a leading `/`; the locale subscription called a non-existent method; form validation, empty states, onboarding and error recovery were added.
+**Real browser (DSH Web 0.3.0-rc.3, isolated profile + browser automation)** — for the **1.1.0 in-conversation layout**: `npm run verify:ui` → **30/30** assertions on the 1.1.0 tree. It proves the conversation page is untouched; no left-sidebar RDK entry exists; the Board chip sits in the composer and its overlay menu is fully on screen; the right-sidebar Start page lists the 6 cards in order (2 built-in + 4 RDK); each RDK card opens its tab **inside the right sidebar** (flash: 4-mode matrix, dry-run, S100 XBurn guidance; terminal/files/desktop: actionable no-board empty state); the add-device dialog validates empty host (aria-invalid + focus), has a working password toggle and closes on Escape; a fresh `--color-scheme light` browser session re-derives the light accent palette (white on `#3762bc` = 5.78:1; dark is 8.12:1); reload restores the right-sidebar tabs; a real host-locale switch renders Simplified Chinese (选择开发板, RDK 烧录/RDK 终端/板端文件); English has no CJK; zero console errors. 12 screenshots in `docs/validation/ui/`. (The 1.0.0 pass — 22/22 over the old seven-tab panel — found the dark-theme contrast bug, the missing leading `/` in `openWebSocket`, and the bogus locale callback; those fixes are retained.)
 
 **Clean-environment install**: `npm run verify:install` → **18/18** — `npm pack` (36 entries, 240 kB), unpack, install runtime deps, `dsh plugin --profile <tmp> add <unpacked tarball>`, boot isolated DSH Web, unauthenticated `GET /api/rdkstudio/state` → 401, token-authenticated → 200 `{ok:true, value:{version:"1.0.0", storage.secure:true}}`, flash caps + vendored xterm for the owner only, unauthenticated WS → 401, owner WS opens and pushes state, `dsh plugin remove` uninstalls cleanly. Report: `docs/validation/install-verify-report.json`.
 

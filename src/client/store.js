@@ -1,16 +1,33 @@
-/* RdkStore — client-side state shared by the Workbench panel, App-client bridge and socket client. */
+// Bridge to the DSH client: the right-sidebar controller (tab navigation) is attached by client-main once available.
+const RDK_PANEL_EVENTS = (() => {
+  const ev = {
+    sidebarRight: null,
+    onSelectedDeviceChanged: (sel, prev) => {
+      RDK_VNC_STREAM.detach()
+      RDK_STORE.setSection('vnc', { env: null, envLoading: false, size: null, error: '', lastDisconnect: '', connecting: false })
+      const s = RDK_STORE.getSnapshot()
+      const own = (s.shellTabs || []).filter(t => t.deviceId === sel)
+      const active = own.length ? own[0].id : null
+      RDK_STORE.set({ activeShell: active })
+      if (active) { RDK_TERMINALS.setActive(active); setTimeout(() => RDK_TERMINALS.fit(active), 50) } else RDK_TERMINALS.setActive(null)
+    },
+    onActiveShell: (id) => { RDK_TERMINALS.setActive(id); if (id) setTimeout(() => RDK_TERMINALS.fit(id), 30) },
+  }
+  return ev
+})()
+
+/* RdkStore — client-side state shared by the right-sidebar RDK tab views, overlays and socket client. */
 const RDK_STORE = (() => {
   const MAX_WS_ATTEMPTS = 6
   const EMPTY_FILES = { path: '/', entries: [], loading: false, err: '', preview: null, previewName: '', previewLoading: false, previewTruncated: false, uploadLocal: '', uploadRemote: '', downloadPath: '', busy: false, msg: '', loadedForDevice: null, seq: 0 }
   const EMPTY_DEV = { action: null, loading: false, result: null, err: '', mode: 'tros', seq: 0 }
   const initial = {
-    phase: 'loading', error: '', state: null, ws: 'idle', wsAttempt: 0, tab: 'overview', modal: null,
+    phase: 'loading', error: '', state: null, ws: 'idle', wsAttempt: 0, modal: null, chipMenu: null,
     selectedId: null, notices: [], shellTabs: [], activeShell: null,
     flash: { mode: 'tf', images: [], targets: [], caps: null, image: null, targetId: null, board: 'auto', dryRun: false, verifyMb: 4, inspect: null, inspectError: '', inspectPath: '', busy: false, err: '', confirm: false, confirmText: '', loading: false, loaded: false },
     vnc: { connecting: false, password: '', quality: 70, fit: true, viewOnly: false, env: null, envLoading: false, size: null, error: '', lastDisconnect: '', frameAt: 0, seq: 0 },
     files: { byDevice: {} },
     dev: { byDevice: {}, loading: {} },
-    overview: { creating: false, err: '' },
     profileBusy: false, profileErr: '', localeRev: 0,
   }
   let snapshot = initial
@@ -362,6 +379,14 @@ const RDK_STORE = (() => {
 
   // ── VNC control via REST ──
   async function vncPrepare() { const id = snapshot.selectedId; if (!id) return; setSection('vnc', { envLoading: true, error: '' }); try { const r = await api('vnc/prepare', { deviceId: id }); setSection('vnc', { envLoading: false, env: r.output }) } catch (e) { setSection('vnc', { envLoading: false, error: RDKI18N.errorText(e) }) } }
+  /** Open (or reveal) one of the plugin's right-sidebar tabs for the on-screen session. */
+  function openSidebarTab(kind) {
+    const ctrl = RDK_PANEL_EVENTS.sidebarRight
+    if (ctrl && typeof ctrl.openTab === 'function') { ctrl.openTab(kind); return true }
+    pushNotice(RDKI18N.t('error.cannotReachService'), true)
+    return false
+  }
+
   async function vncStart() {
     const id = snapshot.selectedId; const v = snapshot.vnc; if (!id) return
     setSection('vnc', { connecting: true, error: '', lastDisconnect: '' })
@@ -391,23 +416,6 @@ const RDK_STORE = (() => {
     }
   }
 
-  /**
-   * Hand a goal to DeepSeek. Tries the DSH workspace API first (opens a new session with the prompt as draft),
-   * then the App-client bridge, then copies the prompt and opens a blank session for pasting.
-   */
-  async function askDeepSeek(prompt) {
-    setSection('overview', { creating: true, err: '' })
-    try {
-      if (RDK_PANEL_EVENTS.askDeepSeek) {
-        const ok = await RDK_PANEL_EVENTS.askDeepSeek(prompt)
-        if (ok) { setSection('overview', { creating: false }); RDK_STORE.pushNotice(RDKI18N.t('notify.sessionReady')); return true }
-      }
-      try { await navigator.clipboard.writeText(prompt) } catch { /* ignore */ }
-      setSection('overview', { creating: false })
-      pushNotice(RDKI18N.t('notify.promptCopied'))
-      return false
-    } catch (e) { setSection('overview', { creating: false, err: RDKI18N.errorText(e) }); return false }
-  }
 
-  return { initial, set, setSection, setFiles, setDev, subscribe, getSnapshot, setLocale, filesFor, devFor, api, connectSocket, retrySocket, onState, disconnectSocket, send, loadState, refreshFlash, refreshTargets, refreshImages, startFlash, cancelFlash, ejectFlash, selectDevice, addDevice, connectDevice, disconnectDevice, probeDevice, removeDevice, updateDevice, clearDeviceSecret, clearAllSecrets, pushNotice, openShell, closeShell, setActiveShell, listFiles, readBoardFile, saveBoardFile, uploadBoardFile, downloadBoardFile, refreshCurrentDir, vncPrepare, vncStart, vncStop, vncQuality, vncViewOnly, runDev, askDeepSeek, MAX_WS_ATTEMPTS, EMPTY_FILES, EMPTY_DEV }
+  return { initial, set, setSection, setFiles, setDev, subscribe, getSnapshot, setLocale, filesFor, devFor, api, connectSocket, retrySocket, onState, disconnectSocket, send, loadState, refreshFlash, refreshTargets, refreshImages, startFlash, cancelFlash, ejectFlash, selectDevice, addDevice, connectDevice, disconnectDevice, probeDevice, removeDevice, updateDevice, clearDeviceSecret, clearAllSecrets, pushNotice, openShell, closeShell, setActiveShell, listFiles, readBoardFile, saveBoardFile, uploadBoardFile, downloadBoardFile, refreshCurrentDir, vncPrepare, vncStart, vncStop, vncQuality, vncViewOnly, runDev, MAX_WS_ATTEMPTS, EMPTY_FILES, EMPTY_DEV , openSidebarTab }
 })()

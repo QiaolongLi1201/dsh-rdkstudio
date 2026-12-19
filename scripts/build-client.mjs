@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const parts = ['i18n.js', 'icons.js', 'styles.js', 'views.js', 'store.js', 'vnc-stream.js', 'terminals.js', 'panel.js', 'client-main.js']
+const parts = ['i18n.js', 'icons.js', 'styles.js', 'views.js', 'store.js', 'vnc-stream.js', 'terminals.js', 'views-rdk.js', 'overlays.js', 'client-main.js']
 let out = '(function () {\n\'use strict\';\n/* React and hooks are assigned when the lazy factory materializes. */\nvar React, useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore;\n'
 const aliases = { 'i18n.js': 'const RDKI18N = RdkI18n;', 'icons.js': 'const RDK_ICONS = RdkIcons;', 'views.js': 'const RDK_UI = RdkUI;' }
 for (const f of parts) {

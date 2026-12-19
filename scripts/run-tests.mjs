@@ -7,9 +7,12 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dir = path.join(root, 'test')
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.test.mjs')).sort().map(f => path.join('test', f))
-const [major, minor] = process.versions.node.split('.').map(Number)
+const major = Number(process.versions.node.split('.')[0])
 const extra = []
-if (major > 20 || (major === 20 && minor >= 14)) extra.push('--test-force-exit')
+// Node 22+ adds --test-force-exit as a safety net for stray timers. On Node 20.20.2 the flag was observed to
+// stop reporting/executing the remaining tests once the first files finished (9 of 12 in client-smoke, 66 of 71
+// overall) while the suite exits on its own without it — so Node 20 runs plain `--test`.
+if (major >= 22) extra.push('--test-force-exit')
 const only = process.argv.slice(2).filter(a => !a.startsWith('--'))
 const target = only.length ? only : files
 const res = spawnSync(process.execPath, ['--test', ...extra, ...target], { cwd: root, stdio: 'inherit' })

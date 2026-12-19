@@ -1,12 +1,13 @@
-/* RDK Workbench — DSH Client module entry.
- * Registers a sidebar entry (global panel) and the main panel, exposes the DSH connection to RDK_VNC_STREAM,
- * and installs the xterm vendor assets lazily when the Terminal tab is used.
+/* RDK Workbench — DSH Client module entry (v1.1 "in the conversation" layout).
+ *
+ * The plugin does NOT add a sidebar entry or replace the main panel any more. Everything lives where you already
+ * work — the conversation page:
+ *   • right-sidebar tab types (ctx.sidebarRightTabs.register):  rdk-flash / rdk-terminal / rdk-files / rdk-vnc
+ *     each with a guide card on the right sidebar's Start page and a body in the `sidebar.right.pane.tab` seat;
+ *   • a compact "board" chip in the composer tool row (`conversation.input.left`) to pick/connect/manage a board;
+ *   • a frame-wide overlay root (`shell.overlay`) for device forms, confirmations and toasts.
+ * The Host engine, `/api/rdkstudio/*` routes and the eleven rdk_* tools are unchanged.
  */
-const RDK_APP_BRIDGE = (() => {
-  // Filled by RDK_PANEL_EVENTS.askDeepSeek (set in index.js apply via ctx.uiWorkspace).
-  return { askDeepSeek: null }
-})()
-
 window.__ModuleLoader__.load({
   // __RDK_PKG_ID__ is replaced with package.json name by scripts/build-client.mjs
   id: '__RDK_PKG_ID__',
@@ -14,29 +15,30 @@ window.__ModuleLoader__.load({
     // Hoisted bindings from the bundle outer scope (see scripts/build-client.mjs header).
     React = require('react')
     useState = React.useState; useEffect = React.useEffect; useRef = React.useRef; useCallback = React.useCallback; useMemo = React.useMemo; useSyncExternalStore = React.useSyncExternalStore
-    const RDK_PANEL_ID = 'rdkstudio'
+    // Replaced by scripts/build-client.mjs with the package.json name (single source of truth).
+    const PKG_ID = '__RDK_PKG_ID__'
     const CSS = RDK_CSS
+    const h = (...a) => React.createElement(...a)
 
-    function RdkIcon({ size }) {
-      const s = size || 18
-      // Original mark: a stylised radar + chip hinting at board + AI spark.
-      return React.createElement('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
-        React.createElement('rect', { x: 3.2, y: 3.2, width: 17.6, height: 17.6, rx: 5.4, stroke: 'currentColor', strokeWidth: 1.7 }),
-        React.createElement('path', { d: 'M12 7.4l1.15 2.8 2.8 1.15-2.8 1.15L12 15.3l-1.15-2.8-2.8-1.15 2.8-1.15L12 7.4z', stroke: 'currentColor', strokeWidth: 1.5, strokeLinejoin: 'round' }),
-        React.createElement('circle', { cx: 16.4, cy: 16.4, r: 1.35, fill: 'currentColor' }))
-    }
+    /** Small line icons for tab titles (the sidebar tab chip renders this next to the text). */
+    function tabIcon(Icon) { return function RdkTabIcon({ size }) { return h(Icon, { size: size || 14 }) } }
 
-    function RdkPage() { return React.createElement(RdkPanel) }
+    const TYPES = [
+      { kind: 'rdk-flash', id: PKG_ID + '/flash', titleKey: 'tabTitle.flash', typeKey: 'sidebarType.flash', order: 40, icon: RDK_ICONS.Card, View: RDK_VIEWS.FlashView, guideTitle: 'sidebarType.flash', guideDesc: 'flash.paneHint' },
+      { kind: 'rdk-terminal', id: PKG_ID + '/terminal', titleKey: 'tabTitle.terminal', typeKey: 'sidebarType.terminal', order: 41, icon: RDK_ICONS.Terminal, View: RDK_VIEWS.TermView, guideTitle: 'sidebarType.terminal', guideDesc: 'term.subtitle' },
+      { kind: 'rdk-files', id: PKG_ID + '/files', titleKey: 'tabTitle.files', typeKey: 'sidebarType.files', order: 42, icon: RDK_ICONS.Folder, View: RDK_VIEWS.FilesView, guideTitle: 'sidebarType.files', guideDesc: 'files.paneHint' },
+      { kind: 'rdk-vnc', id: PKG_ID + '/vnc', titleKey: 'tabTitle.desktop', typeKey: 'sidebarType.desktop', order: 43, icon: RDK_ICONS.Desktop, View: RDK_VIEWS.DesktopView, guideTitle: 'sidebarType.desktop', guideDesc: 'vnc.paneHint' }
+    ]
 
     return {
-      inject: ['slots', 'locale', 'connection'],
+      // `sidebarRight` / `sidebarRightTabs` come from @deepseek-ai/dsh-client-ui-sidebar-right (a base-bundle plugin).
+      inject: ['slots', 'locale', 'connection', 'sidebarRight', 'sidebarRightTabs'],
       apply(ctx) {
-        globalThis.__RDK_DSH_CONNECTION__ = ctx.connection
-        // Same-page handles used by the browser verification (and power users' snippets): the locale service so a
-        // language can be switched exactly as the Settings → Language row does, and read-only diagnostics.
+        // ── shared plumbing (same as v1.0) ──
+        if (typeof globalThis !== 'undefined') globalThis.__RDK_DSH_CONNECTION__ = ctx.connection
         if (typeof globalThis !== 'undefined') globalThis.__RDK_DSH_LOCALE__ = ctx.locale
+        if (typeof globalThis !== 'undefined') globalThis.__RDK_DSH_SIDEBAR_RIGHT__ = ctx.sidebarRight
         RDKI18N._locale = () => { try { return ctx.locale.getLocale().active } catch { return 'zh' } }
-        // Integrate with DSH's language switch: refresh our strings on locale changes.
         ctx.effect(() => {
           let un
           try { un = ctx.locale.subscribe(() => { RDKI18N.setLocale(); RDK_STORE.setLocale() }) } catch { un = undefined }
@@ -48,27 +50,55 @@ window.__ModuleLoader__.load({
             } catch { /* ignore */ }
           }
         }, 'rdkstudio: locale listener')
-        // Bridge: hand a goal to DeepSeek by starting a DSH session in the workspace with the prompt prefilled.
-        try {
-          ctx.inject(['uiWorkspace', 'workspaces'], (ui) => {
-            RDK_PANEL_EVENTS.askDeepSeek = async (prompt) => {
-              const list = ui.workspaces.list.getSnapshot()
-              const ws = (list.items || [])[0]
-              const workspaceId = ws ? ws.workspaceId : undefined
-              if (workspaceId === undefined && (!list.items || !list.items.length)) return false
-              ui.uiWorkspace.startSession(workspaceId, { prompt, whenDraftExists: 'append' })
-              return true
-            }
+        // Tab navigation bridge: the board chip / empty states open the right-sidebar tabs through the host controller.
+        RDK_PANEL_EVENTS.sidebarRight = ctx.sidebarRight
+        ctx.effect(() => () => { RDK_PANEL_EVENTS.sidebarRight = null }, 'rdkstudio: sidebar bridge')
+
+        // Test/diagnostics hooks (read-mostly), used by the repository's browser verification.
+        if (typeof globalThis !== 'undefined') {
+          globalThis.__RDK_STORE__ = RDK_STORE; globalThis.__RDK_I18N__ = RDKI18N; globalThis.__RDK_UI__ = RDK_UI
+          globalThis.__RDK_VIEWS__ = RDK_VIEWS; globalThis.__RDK_OVERLAYS__ = RDK_OVERLAYS
+        }
+
+        // ── right-sidebar tab types ──────────────────────────────────────────────────────────────
+        for (const def of TYPES) {
+          // v1.1: one tab per kind (not `multiple`): the four tabs are singletons in the session's right sidebar,
+          // re-opening the same kind reveals the existing tab. Title follows the live locale.
+          ctx.sidebarRightTabs.register({
+            id: def.id,
+            kind: def.kind,
+            priority: 'extension',
+            title: () => RDKI18N.t(def.titleKey),
+            guide: [{
+              id: 'open',
+              order: def.order,
+              title: () => RDKI18N.t(def.guideTitle),
+              description: () => RDKI18N.t(def.guideDesc),
+              icon: tabIcon(def.icon)
+            }]
           })
-        } catch (e) { console.warn('[rdkstudio] uiWorkspace bridge unavailable', e) }
-        globalThis.__RDK_ASK_DEEPSEEK__ = (prompt) => RDK_STORE.askDeepSeek(prompt)
-        // Test/diagnostics hook (read-mostly): lets the bundle self-test drive real state into every tab.
-        if (typeof globalThis !== 'undefined') { globalThis.__RDK_STORE__ = RDK_STORE; globalThis.__RDK_I18N__ = RDKI18N; globalThis.__RDK_UI__ = RDK_UI }
+          // Body: `useTabInfo()` is the framework hook object handed to the pane.tab component (same pattern as the
+          // shipped terminal/files/browser types). The views read the store directly and stay mounted while visible.
+          const View = def.View
+          const Body = function RdkSidebarTabBody(props) {
+            // `useTabInfo` is injected by the slot framework for pane.tab components; tolerate its absence in tests.
+            const useTabInfo = props && props.useTabInfo
+            const info = typeof useTabInfo === 'function' ? useTabInfo() : null
+            return h('div', { className: 'rdk-tabroot', 'data-rdk-tabkind': def.kind, 'data-sidebar-tab': info && info.tab ? info.tab.id : undefined }, h(View, { tab: info && info.tab, sidebar: info && info.sidebar, panel: info && info.panel }))
+          }
+          ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({ name: 'sidebar.right.pane.tab', key: def.id, locale: 'rdkstudio' }, Body))
+          // Title chip: icon + caption (falls back to the title captured at open time when not registered).
+          const Title = function RdkSidebarTabTitle() { return h('span', { className: 'rdk-tabchip' }, h(def.icon, { size: 13 }), h('span', null, RDKI18N.t(def.titleKey))) }
+          ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({ name: 'sidebar.right.pane.tab.title', key: def.id, locale: 'rdkstudio' }, Title))
+        }
 
-        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: RDK_PANEL_ID, order: 15, label: () => RDKI18N.t('panel.title'), locale: 'rdkstudio' }, RdkIcon))
-        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: RDK_PANEL_ID, locale: 'rdkstudio' }, RdkPage))
+        // ── composer board chip ─────────────────────────────────────────────────────────────────
+        ctx.slots.inject('conversation.input.left', () => ctx.slots.register({ name: 'conversation.input.left', id: 'rdkstudio-board', order: 40, locale: 'rdkstudio' }, RDK_VIEWS.BoardChip))
 
-        // Inline the workbench styles once for the plugin lifetime.
+        // ── frame-wide overlays (device forms, confirmations, toasts) ────────────────────────────
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'rdkstudio-overlays', order: 60, locale: 'rdkstudio' }, RDK_OVERLAYS.RdkOverlays))
+
+        // ── styles ───────────────────────────────────────────────────────────────────────────────
         ctx.effect(() => {
           if (typeof document === 'undefined') return () => {}
           let el = document.getElementById('rdkstudio-style')

@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-19T11:41:22.743Z",
-  "tarball": "dsh-rdkstudio-1.0.0.tgz",
+  "at": "2026-12-19T14:30:55.683Z",
+  "tarball": "dsh-rdkstudio-1.1.0.tgz",
   "entries": 36,
   "node": "v24.22.3",
   "dsh": "0.3.0-rc.3",
@@ -8,7 +8,7 @@
     {
       "name": "npm pack produced a tarball",
       "ok": true,
-      "detail": "dsh-rdkstudio-1.0.0.tgz"
+      "detail": "dsh-rdkstudio-1.1.0.tgz"
     },
     {
       "name": "tarball contains entry/client/patch/license/third-party docs",
@@ -28,7 +28,7 @@
     {
       "name": "manifest: name/version/license/engines",
       "ok": true,
-      "detail": "dsh-rdkstudio@1.0.0 MIT dsh ^0.3.0-rc.3"
+      "detail": "dsh-rdkstudio@1.1.0 MIT dsh ^0.3.0-rc.3"
     },
     {
       "name": "patch inserts a row whose name equals the package name",
@@ -68,7 +68,7 @@
     {
       "name": "authenticated GET /api/rdkstudio/state returns the service state",
       "ok": true,
-      "detail": "version=1.0.0 storage.secure=true"
+      "detail": "version=1.1.0 storage.secure=true"
     },
     {
       "name": "flash capabilities available through the installed API",
@@ -88,7 +88,7 @@
     {
       "name": "owner-authenticated WebSocket opens and the server pushes a state message",
       "ok": true,
-      "detail": "{\"type\":\"state\",\"state\":{\"version\":\"1.0.0\",\"platform\":\"darwin\",\"arch\":\"arm64\",\"storage\":{\"stateFile\":\"<tmp>"
+      "detail": "{\"type\":\"state\",\"state\":{\"version\":\"1.1.0\",\"platform\":\"darwin\",\"arch\":\"arm64\",\"storage\":{\"stateFile\":\"<tmp>"
     },
     {
       "name": "dsh plugin remove uninstalls the bundle cleanly",

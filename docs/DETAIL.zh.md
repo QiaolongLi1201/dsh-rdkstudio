@@ -1,55 +1,43 @@
-# RDK 工作台 —— 面向 RDK X / S 系列的 AI 原生开发工作台
+# RDK 工作台 —— 融入 DSH 对话页的 AI 原生开发工作台
 
-![RDK 工作台概览：开发板、SSH 隧道与远程桌面](preview.svg)
+**dsh-rdkstudio 1.1.0** · 面向地瓜机器人 RDK X3 / X5 / S100 / S100P / S600（以及任何可 SSH 的 Linux 主机）的 DeepSeek Harness（DSH 0.3.0-rc.3）插件。
 
-RDK 工作台把 DeepSeek Harness 变成一个可直接开发地瓜机器人 RDK 开发板的环境。它不是桌面软件的点菜单复刻：**你点击的工作台面板与 DeepSeek 在对话里调用的 `rdk_*` 工具，背后是同一个引擎**。
+![RDK 工作台在对话页里：右侧栏「开始」页卡片、输入框旁的开发板芯片、RDK 烧录页签](preview.svg)
 
-## 它给 DeepSeek Harness 增加了什么
+## 思路
 
-- 左侧栏入口 **RDK Workbench / RDK 工作台**，以及一个含七个页签的主面板：
-  **概览 · 设备 · 烧录镜像 · 远程桌面 · 终端 · 文件 · RDK 开发**。
-- 十一个智能体工具：`rdk_guide`、`rdk_devices`、`rdk_connect`、`rdk_status`、`rdk_exec`、`rdk_files`、`rdk_vnc`、`rdk_shell`、`rdk_flash`、`rdk_ros`、`rdk_prompt_for_session`。
-- DSH 自己已认证的本地 API `/api/rdkstudio/*`（REST + WebSocket）以及随包的 xterm.js 资源，仅通过 DSH 的路由准入提供。
+不该为了烧一块板子或开一个终端而离开对话。1.1.0 不再加「另一个应用」：没有左侧栏入口，也不替换主面板，而是把四样小东西放进你本来就在用的页面：
 
-## 怎么开始
+- **右侧栏「开始」页的四张卡片** —— *RDK 烧录*、*RDK 终端*、*板端文件*、*RDK 桌面*。点开即在**右侧栏内部**打开页签，左侧对话照常可见；DSH 自带的拖动、分栏、浮动、全屏、关闭都可用。
+- **输入框旁的「开发板」芯片** —— 显示当前开发板（或「选择开发板」）。它的浮层菜单就是设备中心：添加 / 连接 / 重连 / 重新体检 / 编辑 / 清除本机凭据 / 移除，以及打开四个 RDK 页签的快捷入口。添加设备沿用校验过的表单（host/端口校验、密码显隐、「已保存但连接失败 → 重试」）。
+- **整帧浮层** —— 设备表单、确认框、toast 渲染在 shell 的 overlay 座位，不会被输入框裁切。
+- **与十一个智能体工具共用同一引擎** —— 每个按钮调用的 Host 服务就是 DeepSeek 在对话里用的 `rdk_*` 工具。你可以点，也可以直接说目标。
 
-1. 启用 **RDK Workbench**（行 `rdkstudio-workbench`）。左侧栏出现新入口，新会话获得 `rdk_*` 工具。
-2. 打开 **RDK Workbench → 概览**，填开发板 IP / 主机名（端口、用户名、密码在「更多连接选项」），点 **连接并体检**。设备档案由只读 SSH 探针生成：板型（RDK X3/X5/S100/S100P/S600 或通用 Linux）、系统、内核、核数、内存、根分区、地址、ROS/TROS setup 脚本与 `ros2` 是否可用、VNC 程序、`hrt_model_exec`、RDK 版本、运行时长。
-3. 直接在页签里继续，或在 **下一步，让 DeepSeek 来做** 输入目标（例如「检查 TROS / ROS 2」「规划模型部署」「排查远程桌面」）。DSH 打开新会话并预填提示词，按发送即可。
-
-## 七个页签一句话
+## 右侧栏的四个页签
 
 | 页签 | 能做什么 |
 |---|---|
-| 概览 | 连接并体检；无设备时三步引导；AI 目标输入框与快捷目标。 |
-| 设备 | 每台设备的实时状态与操作：重新连接、编辑、移除、清除本机保存的凭据、重新体检；完整档案；状态文件权限检查。 |
-| 烧录镜像 | RDK X3/X5 的 TF/SD 卡向导（`.img` / `.img.xz` / `.img.gz`、检查、试运行、输入磁盘 id 确认后写入、进度/速度/ETA/日志/取消、可选回读校验）。eMMC 与 S100/S100P/S600 XBurn 仅提供指引。 |
-| 远程桌面 | 内置 RFB/VNC 客户端经设备 SSH 隧道直连：画质滑块、适应窗口/原始大小、只看不操作、剪贴板文本、Ctrl+Alt+Del、键鼠与拖动。RFB 3.3/3.7/3.8；None/VNCAUTH；Raw/Hextile/ZRLE/CopyRect/DesktopSize；不支持 Tight/JPEG 与 VeNCrypt/TLS。 |
-| 终端 | xterm.js 多标签，接入持久 SSH shell。 |
-| 文件 | SFTP 浏览、预览/编辑/保存（预览被截断时只读保护）、上传与下载。 |
-| RDK 开发 | 场景卡把目标交给 DeepSeek；一键只读检查 env、topics、nodes、hbm、日志、网络。 |
+| **RDK 烧录** | RDK X3/X5 的 TF/SD 向导：介质矩阵（TF/SD 可在此执行；eMMC、S100/S100P XBurn、S600 XBurn 仅指引）；① 扫描镜像 / 绝对路径 + 只读检查（格式、布局、板型提示）→ ② 可移动目标卡 → ③ 板型提示、回读校验（关 / 4 MB / 16 MB）、**试运行**或输入目标磁盘 id 确认后真实写入。实时进度、速度、ETA、日志、取消；完成的任务显示已校验字节数。内置盘、S 系列板、镜像名与板型不符都会在写入前拒绝。 |
+| **RDK 终端** | xterm.js 接入持久 SSH shell（按设备、可多标签；每个标签保留自己的 cwd、环境变量与前台进程）。 |
+| **板端文件** | SFTP 浏览：路径栏、目录、预览/编辑/保存（预览被截断时只读且不能保存）、上传本机→板端、下载板端→本机。 |
+| **RDK 桌面** | 内置 RFB/VNC 客户端，走设备 SSH 的 `direct-tcpip` 隧道（依次尝试板端 127.0.0.1:5900–5905，不新开端口）。VNC 口令（不是 SSH 密码）、画质 15–95、适应窗口/原始大小、只看不操作、剪贴板文本、Ctrl+Alt+Del、指针/滚轮/拖动、键盘。RFB 3.3/3.7/3.8 · None/VNCAUTH · Raw/Hextile/ZRLE/CopyRect/DesktopSize。不支持：Tight/JPEG、VeNCrypt/TLS、多显示器。 |
 
-## DeepSeek 能做什么
+每个页签顶部都有一条设备条（开发板 + 状态 + 快速重连）。离线设备显示**重新连接**而不是一个死界面；没有选中开发板时，三个依赖板子的页签给出可操作的「添加开发板」空态，而 **RDK 烧录** 因为是本机动作仍可使用。WebSocket 断开时页签内显示带手动重试的重连提示。
 
-- 「使用 rdk_status 给当前设备做一次完整体检」→ 连接、探针、总结板卡。
-- 「用 rdk_exec 在 source 好 TROS 的环境里列出 ros2 包和话题」→ `sourceTros:true`，返回退出码/stdout/stderr。
-- 「用 rdk_ros env/topics/nodes/hbm 查一遍并解释」→ 只读诊断，ROS 2 命令自动 source TROS。
-- 「rdk_vnc prepare 检查板端 VNC 环境，然后 start 并截图告诉我屏幕上有什么」→ screenshot 返回 base64 JPEG；mouse/key/clipboard/type 可用（拖动会发送插值中间 move）。
-- 「用 rdk_flash 看看本机烧录模式和镜像，真实写入前先试运行给我看」→ `rdk_flash caps/targets/images/addDir/inspect/start{dryRun}/cancel/eject`。
-- 「读一下 /root/demo.py，传一个文件到板端」→ `rdk_files list/read/write/upload/download`。
+## 十一个 `rdk_*` 工具（1.1.0 不变）
 
-所有工具成功返回 `{ ok: true, … }`，失败返回 `{ ok: false, error: { code, message } }`；错误码稳定（`ssh/auth-failed`、`ssh/timeout`、`flash/s-series-guard` 等），界面按当前语言本地化。
+`rdk_guide`、`rdk_devices`、`rdk_connect`、`rdk_status`、`rdk_exec`、`rdk_files`、`rdk_vnc`、`rdk_shell`、`rdk_flash`、`rdk_ros`、`rdk_prompt_for_session`。
+
+成功 → `{ ok: true, … }`；失败 → `{ ok: false, error: { code, message } }`，错误码稳定（`ssh/auth-failed`、`flash/s-series-guard`、`rdk/invalid-host` …），界面按当前语言本地化。`rdk_vnc screenshot` 会经 Host 附件服务把 JPEG 作为真实的图像块交给视觉模型，让它真的“看见”板端屏幕。完整参数表见 README。
 
 ## 安全与数据
 
-- SSH 密码/私钥只存在本机 `$DSH_HOME/rdkstudio/state.json`（文件权限 `0600`，目录 `0700`），绝不出现在 API 返回、日志、工具结果或对话中；API 只暴露 `hasSecret`。设备页可**清除凭据**（单台或全部）。
-- API 与 WebSocket 位于 DSH 的已认证路由下（需要 owner 会话；未认证请求得到 HTTP 401）。
-- VNC 走 SSH `direct-tcpip` 隧道，优先板端 `127.0.0.1:5900–5905`；VNC 口令不持久化。
-- 真实 TF 写入拒绝内置盘与 S 系列目标，镜像名与板型不符时告警，支持试运行，并要求输入目标磁盘 id 确认；需要 DSH 主进程对原始设备有写权限。
-- 禁用插件立即移除侧栏入口、主面板、路由与全部工具并关闭 SSH/VNC/shell 会话；已保存设备保留。
+- SSH 密码/私钥只保存在本机 `$DSH_HOME/rdkstudio/state.json`（目录 0700、文件 0600）；API、工具与界面只暴露 `hasSecret`。可在「开发板」菜单里按设备或全部清除凭据。状态文件损坏或不是对象时备份为 `state.json.corrupt-<时间>` 并以空状态启动。
+- API 与 WebSocket 都在 DSH 已认证的 `/api/rdkstudio/*` 路由下（未认证 → 401），没有额外端口。VNC 在 SSH 隧道内，VNC 口令不落盘。
+- 禁用插件立即移除卡片、芯片、浮层、路由与全部工具，并关闭 SSH/VNC/shell 会话；已保存设备保留。
 
-## 兼容性与限制（v1.0.0）
+## 兼容性与限制（1.1.0）
 
-- DeepSeek Harness `0.3.0-rc.3`（声明 `engines.dsh: ^0.3.0-rc.3`）；开发/测试需 Node `>=20.14`。
-- 已验证：自动化测试（RFB mock、烧录引擎、API/WS、真实 `ssh2` 客户端↔服务端端到端含经隧道 VNC、工具契约、i18n、React SSR）；真实 RDK S600 沙箱板（SSH 接入与体检、带 TROS 的 exec、ROS 诊断、交互 shell、SFTP、经 SSH 隧道 VNC 1024×640 ZRLE + JPEG、YOLO11n BPU 推理并取回结果图、本机烧录试运行）；隔离 profile 的真实 DSH Web 界面（七个页签、暗/亮主题、中/英文）。
-- 未验证：实体 TF 卡写入、板端 `.img.xz` 实跑、X3/X5/S100/S100P 实体板、S 系列 XBurn 与 eMMC（仅指引）、物理显示器的 VNC。完整记录与已知缺口见仓库 `docs/VERIFICATION.md`。
+- DSH **0.3.0-rc.3**（`engines.dsh: ^0.3.0-rc.3`）；开发/测试需 Node `>=20.14`。
+- 已验证：71 个自动化测试（Node 20 与 25）；融入对话页形态的真实浏览器验证（29 项断言，截图在 `docs/validation/ui/`）；从 `npm pack` 产物做的干净环境安装（18 项）；真实 RDK S600 沙箱真板（引擎层 21/21 步、8/8 案例）。
+- 未验证：实体 TF 卡写入、板端 `.img.xz`、X3/X5/S100/S100P 实体板、S 系列 XBurn / eMMC 实操（仅指引）、物理显示器 VNC、浏览器自动化里在真实画布上交互式绘制终端/VNC。SSH 主机密钥首次连接未校验。详见 `docs/VERIFICATION.md`。

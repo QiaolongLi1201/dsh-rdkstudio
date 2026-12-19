@@ -4,9 +4,41 @@ All notable changes to **dsh-rdkstudio** (RDK Workbench, a DeepSeek Harness plug
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/). Version numbers are explained for this plugin in [RELEASING.md](RELEASING.md).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-19
 
-<!-- 下一个版本的新增内容先写在这里：Added / Changed / Fixed / Security。发布时把本节移入新的 [X.Y.Z] - YYYY-MM-DD 段。 -->
+**布局重做：工作台从「独立全屏面板」改为「融入 DSH 对话页」**。用户反馈 1.0.0 把整个主区域换成七页签工作台、与日常对话割裂，而 DSH 的对话页本身已经有右侧栏 / 终端 / 文件入口。1.1.0 不再新增应用级入口，而是把 RDK 能力放进对话页里：
+
+### Changed（布局，Breaking for UI only）
+
+- **移除** 左侧栏 `RDK Workbench` 入口、`main` 七页签整页主面板，以及面板内的 AI 输入框/概览/设备/开发页签。
+- **新增** 右侧栏四个 tab 类型（`ctx.sidebarRightTabs.register` + `sidebar.right.pane.tab` 槽位）：`rdk-flash`、`rdk-terminal`、`rdk-files`、`rdk-vnc`；「开始」页在 Workspace files / New terminal / Browser 之后多出四张卡片（order 40–43），点开在**右侧栏内部**打开页签（DSH 自带的拖动、分栏、浮动、全屏、关闭照常可用），左侧对话保持可见。
+- **新增** 对话输入框工具行左侧的「开发板」芯片（`conversation.input.left`）：显示当前开发板/状态，点开为浮层菜单——设备切换、连接/断开/重连、重新体检、编辑、清除本机凭据、移除、添加开发板，以及四个页签的快捷入口；菜单在整帧 overlay 根里渲染，不会被输入框裁切。
+- **新增** 整帧 overlay 根（`shell.overlay`）：设备表单（添加/编辑）、移除 / 清除凭据 / 烧录写入确认框、toast，以及开发板菜单。
+- 所有 RDK 页签顶部有设备条（设备名/状态/重连/管理）；无设备或离线时给出可操作空态；WebSocket 状态横幅（重连/放弃/加载错误）显示在页签内。
+- 编辑器/终端/VNC 视图改为紧凑的右侧栏布局（≈380–480px），样式仍使用 `--rdk-*` 派生色板与宿主 token（亮/暗主题、中/英文）。
+- `package.json` 的 `dsh.client.inject` 改为 `dsh-client-connection` + `dsh-client-ui-sidebar-right`；Client 模块 `inject` 增加 `sidebarRight`、`sidebarRightTabs`。
+- **不变**：Host 引擎（`lib/`）、`/api/rdkstudio/*` 路由、WebSocket 协议、11 个 `rdk_*` 工具、状态文件与已保存设备、凭据规则、烧录护栏、VNC 能力范围。
+
+### Fixed
+
+- 1.1.0 开发中发现的「远程桌面…」菜单项 tab kind 写错（`rdk-desktop` → 正确为 `rdk-vnc`）——菜单与页签 kind 统一由 `TAB_KINDS` 单一映射生成，并加测试。
+- i18n 文案里仍指向旧「概览 / 设备页 / 顶部按钮」的提示改为指向「开发板」芯片/菜单；清理了随旧页签下线的 100+ 个 i18n 键（zh/en 各 361 键，键集完全一致、无未使用键）。
+- 设备表单占位符（`hero.ipPlaceholder` 等）在清理后缺失的问题已修复。
+
+### Added
+
+- `docs/validation/ui/` 重新生成：v1.1.0 对话页布局的 30 项真实浏览器断言与 12 张截图（Start 卡片、页签内视图、芯片菜单、设备表单/校验/Esc、亮/暗主题、中/英）。
+- `scripts/ui-verify.mjs` 重写为「对话页内」验证（不再查找左侧栏入口/主面板）；亮色主题改在 `--color-scheme light` 的新浏览器会话中验证。
+- `test/client-smoke.test.mjs` 重写为 12 个针对右侧栏 tab 类型/槽位/视图/芯片/菜单/overlay 的 SSR 断言（含 `TAB_KINDS` 契约、多设备隔离、离线空态、WS 横幅、密钥不回显）。
+- `docs/DETAIL*.md`、`docs/USAGE*.md`、README 双语改为 1.1.0 形态；`docs/VERIFICATION.md` 增加 1.1.0 验证节。
+
+### Verification（1.1.0）
+
+- `npm test`：**71 / 71**（Node 25.9.0 与 Node 20.20.2）；`check:syntax` 0 错、`check:tokens` 0 unknown、`check:contrast` 亮/暗通过、`check:secrets` 0 命中。
+- `npm run verify:ui`：**30 / 30**（隔离 DSH Web 0.3.0-rc.3 + agent-browser）：对话页未被替换；无左侧栏 RDK 入口；输入框旁芯片存在；Start 页 6 张卡片（内置 2 + RDK 4）；四个页签在右侧栏内渲染；芯片菜单不裁切；添加开发板校验/密码显隐/Esc；四页签空态可操作；亮/暗强调色重取；刷新后布局恢复；真实简体中文切换；0 console error。
+- `npm run verify:install`：18 / 18（`npm pack` → 隔离 `$DSH_HOME` 安装 → 认证 API/WS → 卸载）。
+- 真板验证（RDK S600 沙箱，1.0.0 时的引擎，1.1.0 未改 Host）：21/21 步、8/8 案例（保留在 `docs/VERIFICATION.md`）。
+- 未验证：与 1.0.0 相同（实体 TF 写卡、X3/X5/S100/S100P 实板、XBurn/eMMC 实操、物理显示器 VNC、浏览器内交互式终端/VNC 画布、SSH 主机密钥校验）。
 
 ## [1.0.0] - 2026-12-19
 

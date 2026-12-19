@@ -41,7 +41,7 @@ try {
   const inst = spawnSync('npm', ['install', '--omit=dev', '--no-audit', '--no-fund', '--ignore-scripts'], { cwd: pkgDir, encoding: 'utf8', timeout: 180000 })
   record('unpacked tarball has runtime dependencies installed (npm install --omit=dev)', inst.status === 0, inst.status === 0 ? `${fs.readdirSync(path.join(pkgDir, 'node_modules')).length} packages` : (inst.stderr || '').slice(-160))
   const m = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'))
-  record('manifest: name/version/license/engines', m.name === 'dsh-rdkstudio' && m.version === '1.0.0' && m.license === 'MIT' && m.engines.dsh === '^0.3.0-rc.3' && !m.private, `${m.name}@${m.version} ${m.license} dsh ${m.engines.dsh}`)
+  record('manifest: name/version/license/engines', m.name === 'dsh-rdkstudio' && /^1\.\d+\.\d+$/.test(m.version) && m.license === 'MIT' && m.engines.dsh === '^0.3.0-rc.3' && !m.private, `${m.name}@${m.version} ${m.license} dsh ${m.engines.dsh}`)
   const patch = fs.readFileSync(path.join(pkgDir, 'cordis.patch.yml'), 'utf8')
   record('patch inserts a row whose name equals the package name', new RegExp(`name:\\s*['"]?${m.name}['"]?`).test(patch))
   const clientSrc = fs.readFileSync(path.join(pkgDir, 'client.js'), 'utf8')

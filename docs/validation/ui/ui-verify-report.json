@@ -1,6 +1,7 @@
 {
-  "at": "2026-12-19T11:39:10.383Z",
+  "at": "2026-12-19T14:30:01.905Z",
   "dsh": "0.3.0-rc.3",
+  "layout": "v1.1 in-the-conversation (right sidebar tabs + composer chip + overlays)",
   "isolatedHome": "(temporary, removed)",
   "agentBrowser": "agent-browser",
   "results": [
@@ -20,74 +21,114 @@
       "detail": "dsh-rdkstudio -> link:<repo>"
     },
     {
+      "name": "client manifest injects the right-sidebar plugin",
+      "ok": true,
+      "detail": "@deepseek-ai/dsh-client-connection, @deepseek-ai/dsh-client-ui-sidebar-right"
+    },
+    {
       "name": "isolated DSH Web booted and printed its launch URL",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "sidebar entry opens the panel; seven tabs present",
-      "ok": true,
-      "detail": "Overview | Devices | Flash image | Remote desktop | Terminal | Files | RDK development"
-    },
-    {
-      "name": "live WebSocket channel is open (no reconnect banner)",
-      "ok": true,
-      "detail": "open"
-    },
-    {
-      "name": "no console errors after opening",
+      "name": "conversation page still renders (hero / composer) and is not replaced",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "overview shows onboarding guidance when no device exists",
+      "name": "no left-sidebar RDK entry was added",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "no empty visible pills/badges/chips",
+      "name": "composer shows the RDK board chip (conversation.input.left)",
       "ok": true,
-      "detail": "emptyPills=0"
+      "detail": ""
     },
     {
-      "name": "primary button text contrast ≥ 4.5 in active theme",
+      "name": "board chip sits in the composer row (lower part of the page)",
       "ok": true,
-      "detail": "rgb(15, 17, 21) on rgb(122, 170, 255) = 8.12:1 (accent #7aaaff, dark=true)"
+      "detail": "[644,359,146,28]"
     },
     {
-      "name": "empty host blocks submit with readable error, aria-invalid and focus",
+      "name": "right-sidebar Start page lists builtin cards followed by the four RDK cards",
       "ok": true,
-      "detail": "{\"alert\":\"Enter the board IP or hostname first\",\"invalid\":\"true\",\"active\":true,\"hasDescribedBy\":true}"
+      "detail": "files=Workspace files⌥⌘P | terminal=New terminal⌃` | rdk-flash=RDK flash | rdk-terminal=RDK terminal | rdk-files=Board files | rdk-vnc=RDK remote desktop"
     },
     {
-      "name": "add-device form has an accessible password visibility toggle",
+      "name": "RDK flash card opens its tab body inside the right sidebar; conversation stays visible",
       "ok": true,
-      "detail": "{\"field\":true,\"toggle\":true,\"label\":\"Show password\",\"typeAfter\":\"password\"}"
+      "detail": "rect=[705,38,575,539] text=Choose a board Add board Flash image Image → card → dry run or write Can run her"
     },
     {
-      "name": "light theme: host switched to light and accent palette re-derives (contrast ≥ 4.5)",
+      "name": "flash tab shows the medium matrix (4 modes) + dry-run control",
       "ok": true,
-      "detail": "accent #3762bc button rgb(255, 255, 255) on rgb(55, 98, 188) = 5.78:1"
+      "detail": "Choose a board Add board Flash image Image → card → dry run or write Can run here TF / SD card RDK X3 / X5 · first install Guidance only eMMC X3 / X5 (only if device and image support it) Guidance only RDK S100 / S100P S"
     },
     {
-      "name": "all seven tabs render their own content with no console errors",
+      "name": "selecting S100/S100P shows XBurn guidance (not a dd path)",
       "ok": true,
-      "detail": "active tab heading + >40 chars innerText in each"
+      "detail": ""
     },
     {
-      "name": "flash tab lists four media options and a dry-run control",
+      "name": "tab title chip shows icon + label",
       "ok": true,
-      "detail": "Can run hereTF / SD ca | Guidance onlyeMMCX3 /  | Guidance onlyRDK S100  | Guidance onlyRDK S600S"
+      "detail": "RDK flash"
     },
     {
-      "name": "selecting S100/S100P shows XBurn guidance (no dd path)",
+      "name": "board chip opens its menu as an overlay inside the viewport",
       "ok": true,
-      "detail": "{\"found\":true,\"n\":4,\"cls\":\"rdk-mode\"} \"RDK S100 / S100P flashing guidanceOfficial XBurn firmware and dedicated flow; this plugin inspects firmware and guides you. Use the official XBurn tool with the matching firmware; this plugin never dd-writes S-series tar\""
+      "detail": "[402,146,340,204]"
     },
     {
-      "name": "after page reload the panel re-mounts and WebSocket reconnects",
+      "name": "menu offers the four RDK tabs + add board",
       "ok": true,
-      "detail": "[\"Overview\",\"Devices\",\"Flash image\",\"Remote desktop\",\"Terminal\",\"Files\",\"RDK development\"]"
+      "detail": "Board No devices yet. Add one with “Add board” or from the Board chip below the composer. Add board Flash… Terminal… Board files… Remote desktop… Credentials stay on this machine. You can also let DeepSeek use the rdk_* tools in chat."
+    },
+    {
+      "name": "Add board opens the device form as a frame-wide dialog (not clipped by the composer)",
+      "ok": true,
+      "detail": "[360,83,560,411]"
+    },
+    {
+      "name": "empty host blocks submit with a readable error, aria-invalid and focus on the field",
+      "ok": true,
+      "detail": "{\"err\":\"Enter the board IP or hostname first\",\"invalid\":\"true\",\"active\":true,\"described\":true}"
+    },
+    {
+      "name": "device form has an accessible password visibility toggle that switches input type",
+      "ok": true,
+      "detail": "{\"field\":true,\"label\":\"Show password\",\"before\":\"password\",\"typeAfter\":\"text\"}"
+    },
+    {
+      "name": "Escape closes the device dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "\"Terminal…\" opens the RDK terminal tab in the sidebar with an actionable empty state",
+      "ok": true,
+      "detail": "clicked=\"clicked\" open=true conv=true text=Choose a board Add board Connect a device first. No board connected yet. Add and connect an RDK device from the Board chip below the composer. Add a device"
+    },
+    {
+      "name": "\"Board files…\" opens the RDK files tab in the sidebar with an actionable empty state",
+      "ok": true,
+      "detail": "clicked=\"clicked\" open=true conv=true text=Choose a board Add board Connect a device first. No board connected yet. Add and connect an RDK device from the Board chip below the composer. Add a device"
+    },
+    {
+      "name": "\"Remote desktop…\" opens the RDK desktop tab in the sidebar with an actionable empty state",
+      "ok": true,
+      "detail": "clicked=\"clicked\" open=true conv=true text=Choose a board Add board Select and connect a device first. No board connected yet. Add and connect an RDK device from the Board chip below the composer. Add a "
+    },
+    {
+      "name": "no console errors after the tour",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after reload the conversation, chip and right-sidebar layout restore",
+      "ok": true,
+      "detail": "{\"chip\":true,\"views\":[\"desktop\"],\"tabs\":[\"RDK flash\",\"RDK terminal\",\"Board files\",\"RDK desktop\"],\"cards\":[]}"
     },
     {
       "name": "no console errors after reload",
@@ -95,24 +136,24 @@
       "detail": ""
     },
     {
-      "name": "English locale renders English tab labels",
+      "name": "Simplified Chinese: host locale switch re-renders the RDK chip + sidebar tab titles in Chinese",
+      "ok": true,
+      "detail": "lang=zh-CN chip=\"选择开发板\" cjkInOverlay=0 tabs=[\"RDK 烧录\",\"RDK 终端\",\"板端文件\",\"RDK 桌面\"] cards=[]"
+    },
+    {
+      "name": "Chinese flash tab renders Chinese copy inside the sidebar",
+      "ok": true,
+      "detail": "选择开发板 添加开发板 烧录镜像 选镜像 → 选卡 → 试运行或写入 可在此处执行 TF / SD 卡烧录 RDK X3 / X5 · 首次装系统 仅指引 eM"
+    },
+    {
+      "name": "light theme (browser launched with --color-scheme light): host renders light and the RDK accent palette re-derives",
+      "ok": true,
+      "detail": "src=system accent=#3762bc chip rgb(97, 102, 107) on rgb(255, 255, 255) = 5.80:1"
+    },
+    {
+      "name": "no console errors in the light session",
       "ok": true,
       "detail": ""
-    },
-    {
-      "name": "English UI has no Chinese UI copy",
-      "ok": true,
-      "detail": "cjk chars=0"
-    },
-    {
-      "name": "Simplified Chinese UI renders in the real browser after switching the host language",
-      "ok": true,
-      "detail": "lang=zh-CN cjk=84 title=RDK 工作台 tabs=概览 | 设备 | 烧录镜像 | 远程桌面 | 终端 | 文件 | RDK 开发"
-    },
-    {
-      "name": "Chinese tab labels are actually Chinese",
-      "ok": true,
-      "detail": "概览 | 设备 | 烧录镜像 | 远程桌面 | 终端 | 文件 | RDK 开发"
     }
   ]
 }

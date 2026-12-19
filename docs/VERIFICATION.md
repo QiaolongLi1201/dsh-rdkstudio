@@ -1,8 +1,70 @@
-# Verification record — RDK Workbench `dsh-rdkstudio` 1.0.0
+# Verification record — RDK Workbench `dsh-rdkstudio`
 
 Environment: macOS 14.5 (Darwin 23.5.0) arm64; DSH **0.3.0-rc.3** (Desktop bundle and the same CLI package booted as an isolated Web instance); Node v25.9.0 for tests with **Node v20.20.2** re-run (minimum supported `>=20.14`); `agent-browser` 0.27.1 (Chrome for Testing) for real-browser UI verification. Date of this record: 2026-12-19.
 
 This file supersedes the v0.1.0 notes (kept below for history). Everything marked verified was executed on the code at `HEAD` of the v1.0.0 tree; external conditions that were not exercised are listed under **Not verified**.
+
+## 0. 1.1.0 — in-the-conversation layout (current)
+
+1.1.0 is a **client-only layout change** requested after the 1.0.0 release: the workbench no longer adds a left-sidebar entry or replaces the main panel; it lives inside the DSH conversation page. Host engine, `/api/rdkstudio/*` routes, WebSocket protocol, the eleven `rdk_*` tools and the state file are **byte-for-byte unchanged** from 1.0.0 (apart from `package.json` version 1.1.0, locale metadata, and the client bundle/mount code).
+
+### What changed in the client
+
+- Removed: `sidebar.panellist` entry + `main` panel registration (`src/client/panel.js` is gone; its overlays moved to `src/client/overlays.js`, tab views to `src/client/views-rdk.js`).
+- Added: four right-sidebar tab types via `ctx.sidebarRightTabs.register` — ids `dsh-rdkstudio/{flash,terminal,files,vnc}`, kinds `rdk-flash` / `rdk-terminal` / `rdk-files` / `rdk-vnc`, priority `extension`, one guide card each (orders 40–43, after the built-in guides 10/20/30) — each with a `sidebar.right.pane.tab` body and a `sidebar.right.pane.tab.title` chip.
+- Added: `conversation.input.left` id `rdkstudio-board` (the Board chip) and `shell.overlay` id `rdkstudio-overlays` (device forms/dialogs/toasts + the board menu).
+- `package.json` `dsh.client.inject` is now `@deepseek-ai/dsh-client-connection`, `@deepseek-ai/dsh-client-ui-sidebar-right`; the client module `inject` is `['slots','locale','connection','sidebarRight','sidebarRightTabs']`.
+- i18n dictionaries rebuilt for the new UI: 361 keys each (zh/en), identical key sets, no empty values, no CJK in English, no unused keys; copy that referenced the removed Overview/Devices tabs/header now points at the Board chip/menu.
+- The menu → tab kind mapping is a single `TAB_KINDS` constant (`desktop → rdk-vnc`): a wrong kind (`rdk-desktop`) found during development is fixed and covered by a test.
+
+### Automated tests on the 1.1.0 tree
+
+```
+$ npm test        # Node 25.9.0
+ℹ tests 71  ℹ pass 71  ℹ fail 0
+$ npx -y node@20.20.2 scripts/run-tests.mjs   # Node 20.20.2 (run without --test-force-exit)
+# tests 71  # pass 71  # fail 0   exit 0
+```
+
+- `test/client-smoke.test.mjs` was rewritten for the new layout (12 tests): module id + inject list; exactly four tab types (kinds/ids/priority/guide order/title/icon) and **no** `sidebar.panellist` or `main` registration; 4 pane bodies + 4 title chips + chip + overlay slots; locale subscription/disposer behaviour; SSR of all four tab bodies with empty/online/offline/error state; device strip + reconnect; flash job/verified bytes; terminal per-device tabs; files preview/readonly; VNC canvas/support matrix/reconnect; no secret echo; WS banner states; multi-device isolation; board-menu overlay (TAB_KINDS contract, openSidebarTab via the host controller, state-driven close); overlay modals (add/edit/remove/clear-secret/clear-all/flash confirm) and English/no-CJK; errorText localisation; host/port validators; saved-but-failed addDevice flow.
+- All other suites (vnc 12, host 16, api 5, ssh-e2e 4, tools 12, i18n 6, ws-url 4) are unchanged and green.
+- `scripts/run-tests.mjs`: `--test-force-exit` is now only passed on Node ≥ 22. On Node 20.20.2 the flag made the runner stop after 66/71 tests (9/12 in client-smoke) with exit 0; without it the identical suite runs all 71 and exits on its own in < 50 s. Documented in the script comment.
+- Static checks: `check:syntax` → 35 files, 0 errors; `check:tokens` → 22 tokens, 0 unknown; `check:contrast` → light+dark palettes all ≥ 4.5:1; `check:secrets` → 135 files, 0 findings; `build-client.mjs` deterministic (client.js regenerated from `src/client/*`, 188 227 chars of source text; 197 387 bytes on disk).
+
+### Real-browser verification of the 1.1.0 layout (`npm run verify:ui`)
+
+Isolated `$DSH_HOME` + `dsh plugin --profile webverify add <repo>` + DSH Web 0.3.0-rc.3 + agent-browser (Chrome for Testing), 1280×577. **30 / 30 assertions PASS**, 12 screenshots + `ui-verify-report.json` under `docs/validation/ui/` (paths scrubbed).
+
+Highlights of what was asserted against the real DOM:
+
+1. conversation page still renders; no button named “RDK Workbench/RDK 工作台” exists (no left-sidebar entry);
+2. the Board chip exists in the composer row (`conversation.input.left`) at the lower part of the page;
+3. right-sidebar Start page cards in order: `files`, `terminal`, `rdk-flash`, `rdk-terminal`, `rdk-files`, `rdk-vnc`;
+4. clicking **RDK flash** opens `.rdk-tabroot[data-rdk-tabkind="rdk-flash"]` inside the sidebar (rect x=705, width 575 of 1280) while the chip/conversation remain; the view shows the 4-mode matrix, dry-run control, S100 XBurn guidance (no dd path), tab title chip with icon;
+5. Board chip menu renders in the frame-wide overlay, fully inside the viewport (rect 402,146 340×204), offers Add board + Flash… / Terminal… / Board files… / Remote desktop…; clicking **Add board** opens `role=dialog` inside `[data-rdk-overlay]` fully on screen; empty host → readable error + `aria-invalid` + focus + `aria-describedby`; password toggle flips password→text; **Escape closes** the dialog;
+6. “Terminal…”, “Board files…”, “Remote desktop…” each open the matching tab body in the sidebar (`data-rdk-view`: terminal/files/desktop), with the actionable “No board connected yet → Add a device” empty state;
+7. dark + light themes: the light palette was verified in a **fresh browser session launched with `--color-scheme light`** (the host rendered light, `--rdk-accent` re-derived to `#3762bc`, chip text white on accent = 5.78:1); dark palette remains 8.12:1; screenshot `08-board-menu-light-en.png`;
+8. reload: the conversation + chip + right-sidebar tabs restore (tab titles “RDK flash / RDK terminal / Board files”), zero console errors; the right-sidebar layout is restored by DSH from localStorage;
+9. real **Simplified Chinese**: switching the host locale through the locale service re-renders the chip (“选择开发板”) and sidebar tab titles (“RDK 烧录 / RDK 终端 / 板端文件”), and opening RDK flash renders Chinese copy (`10-rdk-flash-zh.png`); English mode contains no CJK.
+
+Screenshots: `01-conversation-with-chip-dark-en.png`, `02-start-page-rdk-cards-dark-en.png`, `03-rdk-flash-tab-in-sidebar-dark-en.png`, `04-board-chip-menu-overlay-dark-en.png`, `05-add-board-dialog-overlay-dark-en.png`, `06-add-board-validation-dark-en.png`, `07-rdk-{terminal,files,desktop}-tab-empty-dark-en.png`, `08-board-menu-light-en.png`, `09-zh-after-locale-switch.png`, `10-rdk-flash-zh.png`.
+
+Issues found and fixed during the 1.1.0 browser pass: a wrong desktop tab kind in the board menu (`rdk-desktop` → `rdk-vnc`) surfaced as a toast earlier (now `TAB_KINDS` + test); the `data-rdk-view` marker was missing on the no-device empty states (so tab detection saw nothing); host “Get started” dialogs were in Chinese after the locale switch and the English-only dismiss regex missed them (fixed); light theme via `set media light` proved flaky on this machine, so the light assertion moved to its own `--color-scheme light` session; an unused `hero.ipPlaceholder` key was restored for the add-device form.
+
+### Clean-environment install on 1.1.0
+
+`npm run verify:install` → **18 / 18** (`dsh-rdkstudio-1.1.0.tgz`, 36 entries, 236.9 kB packed / 827.7 kB unpacked; manifest 1.1.0; isolated profile → boot → 401/200/WS → owner-only vendor → uninstall). Report: `docs/validation/install-verify-report.json`.
+
+### Real-board evidence for the engine (inherited from 1.0.0, unchanged code)
+
+The Host engine was not modified in 1.1.0, so the real RDK S600 sandbox results stand: `validate-sandbox.mjs` 21/21 steps and `run-cases.mjs` 8/8 cases (see §4 and `docs/cases/`). The v1.0.0 sections below (1–10) are kept as the record of the engine, tools, flash/VNC/SSH tests and the two independent review rounds.
+
+### Not verified in 1.1.0
+
+- Physical TF-card writes, `.img.xz` on a board, physical X3/X5/S100/S100P boards, S-series XBurn / eMMC execution, a physical monitor for VNC (unchanged limits).
+- The automated browser pass covers the sidebar tabs' empty/offline states and the flash wizard UI; it does **not** connect a real board in the browser, and does not interactively paint a live xterm or VNC canvas in the sidebar (those paths are verified at engine/protocol/SSR level as before).
+- The 1.0.0 desktop-profile migration left the old `@local/dsh-rdkstudio` dependency entry in the profile dependencies (inert); the same restart-required note applies to 1.1.0 (client-only change: reload the page after re-installing).
+- `package.json` is 1.1.0 but the npm registry still has no `dsh-rdkstudio` release (maintainer login needed).
 
 ## 1. Automated suites — `npm test` (71 tests)
 
@@ -30,6 +92,8 @@ Result (Node 20.20.2 via `npx -y node@20.20.2 scripts/run-tests.mjs`): see the r
 Static checks (all exit 0): `npm run check:syntax` → `checked 33 files, 0 with syntax errors`; `npm run check:tokens` → 22 theme tokens used, 0 unknown; `npm run check:contrast` → light and dark `--rdk-*` palette all ≥ 4.5:1 (e.g. dark on-accent/accent 8.12, accent/layer-1 6.75; light 5.78); `npm run check:secrets` → 108 files, 0 findings (no credentials, no private sandbox identifiers); `node scripts/build-client.mjs` is deterministic (rebuild → `git diff --exit-code -- client.js` clean).
 
 ## 2. Real browser UI (DSH Web, isolated profile + agent-browser)
+
+> Historical note: this section describes the 1.0.0 seven-tab main-panel UI. That panel was removed in 1.1.0; its screenshots were replaced by the 1.1.0 set in `docs/validation/ui/` (see §0). The engine findings (dark-theme contrast, WebSocket path, locale callback, validation/recovery) remain valid.
 
 `node scripts/ui-verify.mjs` (with the Electron Node that ships in the DSH app) creates a **fresh isolated `$DSH_HOME`**, installs the bundle with `dsh plugin --profile <p> add <repo>`, boots the shipped DSH Web profile on a loopback port, opens its tokenised launch URL in a dedicated browser session, and asserts against the real rendered DOM. It never touches the user's desktop profile. Report: `docs/validation/ui/ui-verify-report.json`; screenshots: `docs/validation/ui/*.png`.
 
