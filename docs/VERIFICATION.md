@@ -176,7 +176,7 @@ Sandbox display processes (`Xvfb :99`, `xclock`, `x11vnc`) started for validatio
 
 ### Release commit
 
-The public repository is a single clean initial commit (history flattened so no earlier draft containing private environment identifiers is published): `e3167f2` — *RDK Workbench 1.0.0 …*, tagged `v1.0.0`. The checks in this section were run on exactly this tree (working tree clean; `git status --short` empty).
+The public repository was flattened to two commits at publish time — `e3167f2` *RDK Workbench 1.0.0 …* plus the docs-only note recording this hash — tagged `v1.0.0` (HEAD). No earlier draft containing private environment identifiers is in the history. The checks in this section were run on the tree of `e3167f2` (the only change afterwards is this documentation line; working tree clean).
 
 ### Release actions still requiring remain external conditions
 
