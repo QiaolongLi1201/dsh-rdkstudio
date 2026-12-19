@@ -8,7 +8,7 @@
 - **Install** (pick one):
   - Local: `dsh plugin --profile desktop add /abs/path/to/dsh-rdkstudio`, or DSH Desktop **Plugins → Add plugin** → directory, or `plugin_manager install_bundle target: "/abs/path/to/dsh-rdkstudio"`. Run `npm ci` in the checkout first (ssh2, ws, jpeg-js).
   - GitHub: `dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#<full-40-char-commit>"`.
-  - npm (after a maintainer publishes): `dsh plugin --profile desktop add dsh-rdkstudio@1.0.0` — npm is not published yet at release time (see README).
+  - npm (after a maintainer publishes): `dsh plugin --profile desktop add dsh-rdkstudio@1.1.0` — npm is not published yet at release time (see README).
 - **Enable**: normally automatic. If the row is inactive: Plugins → **RDK Workbench** → On, or `plugin_manager set_plugin target: "include:rdkstudio-workbench", enabled: true`.
 - **Where to look after enabling**: on any **conversation page**, open the **right sidebar** (`Open right sidebar` in the conversation header). The Start page lists **RDK flash**, **RDK terminal**, **Board files**, **RDK desktop** after the built-in Workspace files / New terminal / Browser cards. The composer tool row shows the **Board** chip (`Choose a board` until a device is selected). New sessions get the eleven `rdk_*` tools.
 - **After editing source**: `node scripts/build-client.mjs`, then toggle the plugin row off/on (or `plugin_manager set_plugin include:rdkstudio-workbench enabled:true`) to reload. `npm test` runs 71 tests.

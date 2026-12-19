@@ -85,16 +85,16 @@ npm ci
 ### B. 从 GitHub（仓库已公开）
 
 ```bash
-dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#1ff5b626c5bbe98797df16d0f602f618e6f8b379"
+dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#825733b4fd2d5c3c85dd7d463a8bd017e9ef4be7"
 ```
 
-（这是 v1.0.0 的发布提交；Release 页面：https://github.com/QiaolongLi1201/dsh-rdkstudio/releases ）
+（这是 v1.1.0 的发布提交；Release 页面：https://github.com/QiaolongLi1201/dsh-rdkstudio/releases ）
 
 或在 DSH Desktop：Plugins → Add plugin → 粘贴同样的 `git+https://…` spec。生产用户不要依赖 `link:` 本地开发目录。
 
 ### C. 从 npm（包已就绪；发布需维护者登录）
 
-包名 `dsh-rdkstudio`、版本 `1.0.0`。维护者发布后：`dsh plugin --profile desktop add dsh-rdkstudio@1.0.0`。在本机 `npm whoami` 未登录之前不会声称已发布到 npm（目前 `npm view dsh-rdkstudio` 为 404）。维护者步骤见 [RELEASING.md](RELEASING.md)。
+包名 `dsh-rdkstudio`、版本 `1.1.0`。维护者发布后：`dsh plugin --profile desktop add dsh-rdkstudio@1.1.0`。在本机 `npm whoami` 未登录之前不会声称已发布到 npm（目前 `npm view dsh-rdkstudio` 为 404）。维护者步骤见 [RELEASING.md](RELEASING.md)。
 
 ### 启用 / 停用 / 卸载
 
@@ -114,7 +114,7 @@ dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdks
 - **自动化测试**：`npm test`，**71 个用例**在 Node 25 与 Node 20.20 均 71/71 通过。覆盖：RFB/VNC 客户端协议（None/VNCAUTH、Raw/Hextile/整连接持久 zlib 流的 ZRLE/CopyRect/DesktopSize、像素级断言、JPEG）、烧录引擎（试运行、gzip 镜像写 fixture 并回读 sha256——含非块对齐校验长度、取消即停写、S 系列含从镜像名自动推断的拒绝规则）、板型推断、损坏/恶意形状状态文件恢复、设备凭据卫生、`updateDevice` 端口与重复添加凭据语义、并发连接合并、HTTP API + WebSocket 实时事件、**真实 ssh2 客户端↔服务端端到端**（含经隧道 VNC、WS 的 JPEG 帧、指针/按键）、十一个工具契约（JSON Schema 参数、成功/失败信封、拖动插值、addDir、截图经附件库成为**真实图像块**交给模型）、i18n 字典一致性、各页签 React 服务端渲染冒烟。
 - **真板验证（RDK S600 沙箱：Ubuntu 24.04.5、TROS/ROS 2 Jazzy、x11vnc 0.9.16）**：最终代码上重跑 `validate-sandbox.mjs` **21/21 步**（含 20 个验证步骤与总结项）与 `run-cases.mjs` **8/8 案例**通过（接入与体检识别 `rdk-s600`、`rdk_exec`+TROS、`rdk_ros`、交互 shell、SFTP 读写与 256 KiB 往返一致、经 SSH 隧道 VNC 1024×640 ZRLE+JPEG 截图、YOLO11n BPU `4.8 ms/frame` 并取回带框图、合成 `.img.gz` 试运行）。真板暴露并修复了 6 个 mock 未发现的问题（Jazzy 识别、SFTP 目录属性、`/usr/hobot/bin`、ZRLE 整连接持久 zlib 流、异步 ZRLE 收尾竞态、x11vnc 首帧延迟）。
 - **真实浏览器验证（隔离 profile 的 DSH Web 0.3.0-rc.3 + 浏览器自动化，1.1.0 对话页布局）**：`npm run verify:ui` → **30/30** 通过：对话页未被替换、没有左侧栏 RDK 入口；输入框旁出现开发板芯片，浮层菜单完整落在视口内；右侧栏「开始」页 6 张卡片顺序正确（2 内置 + 4 RDK）；四张卡片各自在**右侧栏内部**打开页签（烧录：4 介质矩阵、试运行、S100 XBurn 指引；终端/文件/桌面：可操作的无设备空态）；添加设备对话框空主机校验（aria-invalid + 焦点）、密码显隐、Esc 关闭；新开 `--color-scheme light` 浏览器会话下亮色强调色重取（白字 on `#3762bc` = 5.78:1；暗色 8.12:1）；刷新后恢复右侧栏页签；经宿主 locale 切**简体中文**真实渲染（选择开发板、RDK 烧录/RDK 终端/板端文件）；英文 0 CJK；0 console error。12 张截图在 `docs/validation/ui/`。
-- **干净环境安装验证**：`npm run verify:install` → **18/18**：`npm pack`（36 项，240 kB）→ 解包 → 安装运行时依赖 → `dsh plugin --profile <tmp> add <解包目录>` → 启动隔离 DSH Web → 未认证 GET/WS 均 401 → owner 认证后 200/WS 推 state、版本 1.0.0 → 卸载干净。
+- **干净环境安装验证**：`npm run verify:install` → **18/18**：`npm pack`（36 项，236.9 kB）→ 解包 → 安装运行时依赖 → `dsh plugin --profile <tmp> add <解包目录>` → 启动隔离 DSH Web → 未认证 GET/WS 均 401 → owner 认证后 200/WS 推 state、版本 1.0.0 → 卸载干净。
 - **独立代码审查（两轮）**：只读 reviewer 第一轮给出「不通过」（文档未提交；默认 `board:"auto"` 可绕过 S 系列保护；PRD 一行仍含真实沙箱域名；截图 base64 被文本渲染器丢弃；`updateDevice` 忽略 `port`；重复添加忽略新密码；标为中文的截图实为英文；非块对齐 `verifyBytes` 误报校验失败）。全部修复后第二轮又发现两处阻断并已修复：① 截图附件引用曾用 Symbol 属性携带，而 DSH 的 lossless-JSON 快照会拒绝任何 Symbol 自有键（真实工具调用会失败）→ 改为普通字符串字段 `imageAttachment`，并用从 DSH 0.3.0-rc.3 应用包中取出的真实 `dsh-util-values` 模块验证快照通过、渲染得到 `{type:'image', attachment}` 图像块；② 真实板 hostname 与端口仍残留在 7 个跟踪文件且扫描器模式未覆盖 → 全部改为占位符并扩充扫描器（回归测试在运行时构造违禁样本，证明能被抓出）。回归测试现 **71 个**（Node 25 与 Node 20.20 均全过），证据重新生成；详见 `docs/VERIFICATION.md` §7–§8。
 - **未验证 / 边界**：未做**实体 TF 卡**写入（仅普通文件 fixture 与合成 `.img.gz` 试运行；真实写入需 DSH 进程有原始设备权限）；`.img.xz` 未在最近真板验证中实跑；无 **X3/X5/S100/S100P 实板**（证据来自 S600 沙箱与 mock）；S100/S100P/S600 的 XBurn 与 eMMC 仅指引（不内置/不执行厂商二进制）；沙箱 VNC 画面来自验证用 Xvfb+xclock（无物理显示器），输入字节级断言来自 mock，真板仅验证输入后会话保持连接且持续收帧；浏览器自动化未在真实画布上交互式绘制终端/VNC；SSH 主机密钥首次连接未做校验（见 SECURITY.md）；浏览器自动化未在真实画布上交互式绘制终端/VNC；SSH 主机密钥首次连接未做校验（见 SECURITY.md）；**npm 发布**尚未执行（`npm view dsh-rdkstudio` 仍为 404，需维护者 `npm login` 后 `npm publish`）；GitHub 仓库与 `v1.0.0` Release 已上线，**GitHub Actions 首次运行**（Node 20/22/24/25 四档）已在 main 上全部通过；VNC 不支持 Tight/JPEG、VeNCrypt/TLS、多显示器；DSH 插件 API 基于 `0.3.0-rc.3`，新版本可能需要适配。
 

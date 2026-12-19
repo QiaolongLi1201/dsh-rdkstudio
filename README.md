@@ -104,20 +104,20 @@ After a successful enable, open the **right sidebar** on a conversation page: it
 
 ### B. From GitHub (public repository — live)
 
-Pin a full commit so the install is reproducible (this is the v1.0.0 release commit):
+Pin a full commit so the install is reproducible (this is the v1.1.0 release commit):
 
 ```bash
-dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#1ff5b626c5bbe98797df16d0f602f618e6f8b379"
+dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#825733b4fd2d5c3c85dd7d463a8bd017e9ef4be7"
 ```
 
 or in DSH Desktop: Plugins → Add plugin → paste the same `git+https://…` spec. (Local development directories use `link:` and are not for end users.) Releases: [github.com/QiaolongLi1201/dsh-rdkstudio/releases](https://github.com/QiaolongLi1201/dsh-rdkstudio/releases).
 
 ### C. From npm (package prepared; publish requires a maintainer login)
 
-The package is named `dsh-rdkstudio` and versioned `1.0.0`. After a maintainer publishes it:
+The package is named `dsh-rdkstudio` and versioned `1.1.0`. After a maintainer publishes it:
 
 ```bash
-dsh plugin --profile desktop add dsh-rdkstudio@1.0.0
+dsh plugin --profile desktop add dsh-rdkstudio@1.1.0
 ```
 
 Until then `npm view dsh-rdkstudio` returns 404 — this README does not claim an npm release that has not happened. Maintainers: see [RELEASING.md](RELEASING.md).
@@ -145,7 +145,7 @@ Full record: [docs/VERIFICATION.md](docs/VERIFICATION.md); real-board cases: [do
 
 **Real browser (DSH Web 0.3.0-rc.3, isolated profile + browser automation)** — for the **1.1.0 in-conversation layout**: `npm run verify:ui` → **30/30** assertions on the 1.1.0 tree. It proves the conversation page is untouched; no left-sidebar RDK entry exists; the Board chip sits in the composer and its overlay menu is fully on screen; the right-sidebar Start page lists the 6 cards in order (2 built-in + 4 RDK); each RDK card opens its tab **inside the right sidebar** (flash: 4-mode matrix, dry-run, S100 XBurn guidance; terminal/files/desktop: actionable no-board empty state); the add-device dialog validates empty host (aria-invalid + focus), has a working password toggle and closes on Escape; a fresh `--color-scheme light` browser session re-derives the light accent palette (white on `#3762bc` = 5.78:1; dark is 8.12:1); reload restores the right-sidebar tabs; a real host-locale switch renders Simplified Chinese (选择开发板, RDK 烧录/RDK 终端/板端文件); English has no CJK; zero console errors. 12 screenshots in `docs/validation/ui/`. (The 1.0.0 pass — 22/22 over the old seven-tab panel — found the dark-theme contrast bug, the missing leading `/` in `openWebSocket`, and the bogus locale callback; those fixes are retained.)
 
-**Clean-environment install**: `npm run verify:install` → **18/18** — `npm pack` (36 entries, 240 kB), unpack, install runtime deps, `dsh plugin --profile <tmp> add <unpacked tarball>`, boot isolated DSH Web, unauthenticated `GET /api/rdkstudio/state` → 401, token-authenticated → 200 `{ok:true, value:{version:"1.0.0", storage.secure:true}}`, flash caps + vendored xterm for the owner only, unauthenticated WS → 401, owner WS opens and pushes state, `dsh plugin remove` uninstalls cleanly. Report: `docs/validation/install-verify-report.json`.
+**Clean-environment install**: `npm run verify:install` → **18/18** — `npm pack` (36 entries, 236.9 kB), unpack, install runtime deps, `dsh plugin --profile <tmp> add <unpacked tarball>`, boot isolated DSH Web, unauthenticated `GET /api/rdkstudio/state` → 401, token-authenticated → 200 `{ok:true, value:{version:"1.0.0", storage.secure:true}}`, flash caps + vendored xterm for the owner only, unauthenticated WS → 401, owner WS opens and pushes state, `dsh plugin remove` uninstalls cleanly. Report: `docs/validation/install-verify-report.json`.
 
 **Independent code review (two rounds)**: the first read-only pass returned *not pass* on an earlier tree (uncommitted docs; S-series guard reachable through default `board:"auto"`; real sandbox identifiers left in a tracked PRD line; screenshot image bytes discarded by the text renderer; `updateDevice` ignoring `port`; duplicate add ignoring a rotated password; mislabelled Chinese screenshots; misaligned `verifyBytes` false failure). After fixing those, a second pass caught two more blockers, now fixed: ① the screenshot attachment ref travelled on a Symbol-keyed property, which DSH's lossless-JSON value snapshot rejects (a real tool call would fail) → now a plain string field `imageAttachment`, validated against the real `dsh-util-values` module extracted from the DSH 0.3.0-rc.3 app (snapshot passes; renderer produces a `{type:'image', attachment}` block), covered by a test that asserts no Symbol own keys and a JSON round-trip; ② the real board hostname/port was still present in seven tracked files and the scanner did not cover it → replaced by placeholders and the scanner extended with a self-test that builds forbidden samples at runtime. **71** tests pass on Node 25 and Node 20.20; details in `docs/VERIFICATION.md` §7–§8.
 

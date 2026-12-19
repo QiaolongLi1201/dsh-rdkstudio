@@ -8,7 +8,7 @@
 - **安装**（任选其一）：
   - 本地目录：`dsh plugin --profile desktop add /abs/path/to/dsh-rdkstudio`，或 DSH Desktop **Plugins → Add plugin** 选目录，或让 DeepSeek 调 `plugin_manager install_bundle target: "/abs/path/to/dsh-rdkstudio"`；先在仓库里 `npm ci` 装好运行时依赖（ssh2、ws、jpeg-js）。
   - GitHub：`dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#<完整40位commit>"`。
-  - npm（维护者发布后）：`dsh plugin --profile desktop add dsh-rdkstudio@1.0.0`（截至发布时 npm 仍未发布，见 README）。
+  - npm（维护者发布后）：`dsh plugin --profile desktop add dsh-rdkstudio@1.1.0`（截至发布时 npm 仍未发布，见 README）。
 - **启用**：装好后通常自动生效；若未激活：Plugins → 打开 **RDK Workbench** 开关，或 `plugin_manager set_plugin target: "include:rdkstudio-workbench", enabled: true`。
 - **成功后去哪里看**：在任意**对话页**打开右侧栏（对话页右上角 `Open right sidebar` / 布局按钮）。右侧栏「开始」页在内置的 Workspace files、New terminal、Browser 之后出现四张卡片：**RDK 烧录 / RDK 终端 / 板端文件 / RDK 桌面**；对话输入框的工具行左侧出现 **开发板** 芯片（未选设备时显示「选择开发板」）。新会话可用 11 个 `rdk_*` 工具。
 - **升级源码后**：`node scripts/build-client.mjs` 重建 `client.js`，再在 Plugins 里把该行开关点一次（或 `plugin_manager set_plugin include:rdkstudio-workbench enabled:true`）热重载。`npm test` 跑 71 个用例。
