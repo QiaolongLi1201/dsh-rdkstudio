@@ -174,6 +174,10 @@ All of the following were executed on the committed release tree (clean `git sta
 
 Sandbox display processes (`Xvfb :99`, `xclock`, `x11vnc`) started for validation were stopped after the final run and their temporary files removed; the sandbox host, hostname, container address, SSH port and the SSH/VNC passwords are not present in the repository.
 
+### Release commit
+
+The public repository is a single clean initial commit (history flattened so no earlier draft containing private environment identifiers is published): `e3167f2` — *RDK Workbench 1.0.0 …*, tagged `v1.0.0`. The checks in this section were run on exactly this tree (working tree clean; `git status --short` empty).
+
 ### Release actions still requiring remain external conditions
 
 - `npm publish` (needs `npm login`; the machine returns 401 for `npm whoami`) — package is `npm pack`-verified; README says so.
