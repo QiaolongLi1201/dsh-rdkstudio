@@ -74,7 +74,7 @@ npm ci
 ### B. 从 GitHub（仓库已公开）
 
 ```bash
-dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#35a5fe4f8d22c67faa43d8324c4c55c47013a32d"
+dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#1ff5b626c5bbe98797df16d0f602f618e6f8b379"
 ```
 
 （这是 v1.0.0 的发布提交；Release 页面：https://github.com/QiaolongLi1201/dsh-rdkstudio/releases ）

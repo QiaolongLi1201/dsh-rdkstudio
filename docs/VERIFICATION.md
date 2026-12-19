@@ -176,7 +176,7 @@ Sandbox display processes (`Xvfb :99`, `xclock`, `x11vnc`) started for validatio
 
 ### Release commit
 
-The public repository was flattened to two commits at publish time — `e3167f2` *RDK Workbench 1.0.0 …* plus the docs-only note recording this hash — tagged `v1.0.0` (HEAD). No earlier draft containing private environment identifiers is in the history. The checks in this section were run on the tree of `e3167f2` (the only change afterwards is this documentation line; working tree clean).
+The public repository was flattened at publish time — `e3167f2` *RDK Workbench 1.0.0 …* plus the docs-only note recording this hash — tagged `v1.0.0` (HEAD). No earlier draft containing private environment identifiers is in the history. The checks in this section were run on the tree of `e3167f2` (the only change afterwards is this documentation line; working tree clean).
 
 ### Release actions still requiring remain external conditions
 
@@ -194,9 +194,9 @@ The public repository was flattened to two commits at publish time — `e3167f2`
 ## 9. Publication and post-publish CI (2026-12-19)
 
 - Public repository: <https://github.com/QiaolongLi1201/dsh-rdkstudio> (public, default branch `main`, single release history without earlier private-identifier drafts).
-- Release: <https://github.com/QiaolongLi1201/dsh-rdkstudio/releases/tag/v1.0.0> (tag `v1.0.0` → commit `35a5fe4f8d22c67faa43d8324c4c55c47013a32d`; annotated tag object `31c07230…`).
+- Release: <https://github.com/QiaolongLi1201/dsh-rdkstudio/releases/tag/v1.0.0> (tag `v1.0.0`, re-pointed during release to the final commit — see `git rev-parse v1.0.0^{commit}`; the install spec in README is pinned to the same commit). The code tree at the tag equals the CI-green tree `b3f567ba`; only documentation lines changed after it.
 - Install from GitHub, pinned to the release commit:
-  `dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#35a5fe4f8d22c67faa43d8324c4c55c47013a32d"`
+  `dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#1ff5b626c5bbe98797df16d0f602f618e6f8b379"`
 - **GitHub Actions** workflow `CI` (`.github/workflows/ci.yml`) ran on the push to `main` (run `50483220285`, event `push`, commit `35a5fe4f…`): **conclusion success** — four jobs all `success`: *Node 20.x on ubuntu-latest*, *Node 22.x on ubuntu-latest*, *Node 24.x on ubuntu-latest*, *Node 25.x on ubuntu-latest*. Each runs `npm ci`, `npm run check:syntax`, `npm run check:tokens`, `npm run check:secrets`, `npm test` (71 tests), a reproducible client build check (`git diff --exit-code -- client.js lib/assets`) and `npm pack --dry-run`. Run URL: <https://github.com/QiaolongLi1201/dsh-rdkstudio/actions/runs/50483220285>.
 - CI history on `main`: run `50483220285` (push `35a5fe4f`, the release commit) — **success**, four legs; run `50483539078` (`67cd39ad`, docs) — **success**, four legs; run `50483739500` (push `b03b67e9`, final commit) — **success**, four legs (Node 20.x / 22.x / 24.x / 25.x). Intermediate run `50483480143` (`7386bc1`) was superseded/cancelled by the next docs-only push. Latest URL: <https://github.com/QiaolongLi1201/dsh-rdkstudio/actions/runs/50483739500>.
 - Dependabot was enabled by the repository template and opened its first update PRs; they are maintenance suggestions, not part of v1.0.0.

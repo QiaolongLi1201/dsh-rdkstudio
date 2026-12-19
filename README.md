@@ -96,7 +96,7 @@ After a successful enable the sidebar shows **RDK Workbench** (RDK 工作台) an
 Pin a full commit so the install is reproducible (this is the v1.0.0 release commit):
 
 ```bash
-dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#35a5fe4f8d22c67faa43d8324c4c55c47013a32d"
+dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#1ff5b626c5bbe98797df16d0f602f618e6f8b379"
 ```
 
 or in DSH Desktop: Plugins → Add plugin → paste the same `git+https://…` spec. (Local development directories use `link:` and are not for end users.) Releases: [github.com/QiaolongLi1201/dsh-rdkstudio/releases](https://github.com/QiaolongLi1201/dsh-rdkstudio/releases).
