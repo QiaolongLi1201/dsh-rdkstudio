@@ -59,6 +59,10 @@ Issues found and fixed during the 1.1.0 browser pass: a wrong desktop tab kind i
 
 The Host engine was not modified in 1.1.0, so the real RDK S600 sandbox results stand: `validate-sandbox.mjs` 21/21 steps and `run-cases.mjs` 8/8 cases (see §4 and `docs/cases/`). The v1.0.0 sections below (1–10) are kept as the record of the engine, tools, flash/VNC/SSH tests and the two independent review rounds.
 
+### CI on the 1.1.0 tree
+
+GitHub Actions `CI` on `main` after the 1.1.0 push: run **`50499913445`** (commit `1f18702a`) — **success**, all four legs Node 20.x / 22.x / 24.x / 25.x on ubuntu-latest; run **`50500010781`** (commit `5af12b66`, docs-only clarification) — **success**, four legs. Prior 1.0.0 runs remain in §9. The 1.1.0 tag `v1.1.0` points at `1f18702a`; the README install pin is the release code commit `825733b4fd2d`.
+
 ### Not verified in 1.1.0
 
 - Physical TF-card writes, `.img.xz` on a board, physical X3/X5/S100/S100P boards, S-series XBurn / eMMC execution, a physical monitor for VNC (unchanged limits).
