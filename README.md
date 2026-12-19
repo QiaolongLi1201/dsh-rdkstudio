@@ -104,7 +104,7 @@ After a successful enable, open the **right sidebar** on a conversation page: it
 
 ### B. From GitHub (public repository — live)
 
-Pin a full commit so the install is reproducible (this is the v1.1.0 release commit):
+Pin a full commit so the install is reproducible (this is the v1.1.0 release code commit; the `v1.1.0` tag adds one documentation-only commit):
 
 ```bash
 dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#825733b4fd2d5c3c85dd7d463a8bd017e9ef4be7"

@@ -88,7 +88,7 @@ npm ci
 dsh plugin --profile desktop add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#825733b4fd2d5c3c85dd7d463a8bd017e9ef4be7"
 ```
 
-（这是 v1.1.0 的发布提交；Release 页面：https://github.com/QiaolongLi1201/dsh-rdkstudio/releases ）
+（这是 v1.1.0 的发布代码提交；`v1.1.0` 标签只比它多一个文档提交；Release 页面：https://github.com/QiaolongLi1201/dsh-rdkstudio/releases ）
 
 或在 DSH Desktop：Plugins → Add plugin → 粘贴同样的 `git+https://…` spec。生产用户不要依赖 `link:` 本地开发目录。
 

@@ -6,7 +6,7 @@ This file supersedes the v0.1.0 notes (kept below for history). Everything marke
 
 ## 0. 1.1.0 — in-the-conversation layout (current)
 
-1.1.0 is a **client-only layout change** requested after the 1.0.0 release (release commit `825733b4fd2d`, tag `v1.1.0`): the workbench no longer adds a left-sidebar entry or replaces the main panel; it lives inside the DSH conversation page. Host engine, `/api/rdkstudio/*` routes, WebSocket protocol, the eleven `rdk_*` tools and the state file are **byte-for-byte unchanged** from 1.0.0 (apart from `package.json` version 1.1.0, locale metadata, and the client bundle/mount code).
+1.1.0 is a **client-only layout change** requested after the 1.0.0 release (release code commit `825733b4fd2d`; tag `v1.1.0` at `1f18702a` adds only the pinned-hash documentation commit): the workbench no longer adds a left-sidebar entry or replaces the main panel; it lives inside the DSH conversation page. Host engine, `/api/rdkstudio/*` routes, WebSocket protocol, the eleven `rdk_*` tools and the state file are **byte-for-byte unchanged** from 1.0.0 (apart from `package.json` version 1.1.0, locale metadata, and the client bundle/mount code).
 
 ### What changed in the client
 
