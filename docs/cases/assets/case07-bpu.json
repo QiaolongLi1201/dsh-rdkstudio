@@ -1,0 +1,7 @@
+{
+  "stdout": "[input] /app/res/assets/bus.jpg  810x1080  bpu_cores=[0]\n[bpu ] 4.7 ms/frame  (213 FPS)  runs=10\n[det ] 5 objects: person x4  bus x1\n[out ] /tmp/rdk_case_detect.jpg",
+  "exitCode": 0,
+  "resultImage": "assets/case07-yolo11n-bus.jpg",
+  "resultBytes": 352664,
+  "script": "/root/studio_demo/detection_demo.py (board factory demo, YOLO11n detection pipeline via BPU)"
+}

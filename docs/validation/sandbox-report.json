@@ -1,0 +1,394 @@
+{
+  "at": "2026-12-19T11:16:55.608Z",
+  "host": "rdk-sandbox.example.invalid",
+  "port": 0,
+  "steps": [
+    {
+      "name": "addDevice + connectDevice",
+      "ok": true,
+      "ms": 614,
+      "value": {
+        "id": "dev-mxubo5vh-1517",
+        "state": "online"
+      }
+    },
+    {
+      "name": "probeDevice (rdk_status)",
+      "ok": true,
+      "ms": 664,
+      "value": {
+        "boardId": "rdk-s600",
+        "family": "rdk-s",
+        "label": "RDK S600",
+        "chipGuess": "s600",
+        "arch": "aarch64",
+        "uname": "Linux <board-host> 6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940 #38 SMP PREEMPT_RT Wed Jun 10 21:07:32 CST 2026 aarch64 aarch64 aarch64 GNU/Linux",
+        "osPretty": "Ubuntu 24.04.5 LTS",
+        "osVersion": "24.04",
+        "modelRaw": "D-Robotics RDK S600 MCB V0p2 D-Robotics RDK S600 MCB V0p2",
+        "hostname": "<board-host>",
+        "cpu": "Cortex-A78AE",
+        "cores": "18",
+        "memory": "24131 MB",
+        "disk": {
+          "total": "45G",
+          "used": "19G",
+          "avail": "24G",
+          "pct": "45%"
+        },
+        "diskRaw": "45G|19G|24G|45%|/ userdata:45G|24G|45%",
+        "addresses": [
+          "2: eth0    inet 10.0.0.23/24 brd 10.0.0.255 scope global eth0\\       valid_lft forever preferred_lft forever"
+        ],
+        "wifi": [],
+        "x11Display": "DISPLAY=",
+        "x11Sockets": [
+          "X99"
+        ],
+        "desktopProcesses": [
+          "x11vnc",
+          "x11vnc          x11vnc -display :99 -forever -shared -rfbport 5900                  -o /tmp/x11vnc99.log"
+        ],
+        "vncBinaries": [
+          "x11vnc"
+        ],
+        "rosSetups": [
+          "/opt/tros/jazzy/setup.bash",
+          "/opt/ros/jazzy/setup.bash"
+        ],
+        "ros2Binary": "/opt/tros/jazzy/setup.bash => /opt/ros/jazzy/bin/ros2",
+        "rosEnv": [],
+        "tools": [
+          "python3",
+          "pip3",
+          "gcc",
+          "g++",
+          "make",
+          "cmake"
+        ],
+        "hbmTools": [
+          "hrt_model_exec",
+          "auto-trace",
+          "bridge",
+          "ctstat",
+          "devmem",
+          "drobot-can-transceiver-ctrl.sh"
+        ],
+        "rdkRelease": [
+          "5.1.0"
+        ],
+        "uptime": "11:16:57 up 40 days,  2:25,  0 user,  load average: 7.19, 6.91, 6.82",
+        "detectedAt": "2026-12-19T11:16:56.890Z",
+        "rawSections": {
+          "uname": [
+            "Linux <board-host> 6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940 #38 SMP PREEMPT_RT Wed Jun 10 21:07:32 CST 2026 aarch64 aarch64 aarch64 GNU/Linux"
+          ],
+          "os": [
+            "Ubuntu 24.04.5 LTS|24.04|noble"
+          ],
+          "model": [
+            "D-Robotics RDK S600 MCB V0p2",
+            "D-Robotics RDK S600 MCB V0p2"
+          ],
+          "compat": [
+            "drobot,S600|",
+            "drobot,S600|"
+          ],
+          "cpu": [
+            "Cortex-A78AE"
+          ],
+          "nproc": [
+            "18"
+          ],
+          "mem": [
+            "24131 MB"
+          ],
+          "disk": [
+            "45G|19G|24G|45%|/",
+            "userdata:45G|24G|45%"
+          ],
+          "kernelver": [
+            "6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940"
+          ],
+          "arch": [
+            "aarch64"
+          ],
+          "bpurnl": [],
+          "rdk_ver": [
+            "5.1.0"
+          ],
+          "tros": [
+            "/opt/ros/jazzy/setup.bash",
+            "/opt/tros/jazzy/setup.bash"
+          ],
+          "rosbin": [
+            "/opt/tros/jazzy/setup.bash => /opt/ros/jazzy/bin/ros2"
+          ],
+          "ros_env": [],
+          "hostname": [
+            "<board-host>"
+          ],
+          "ip": [
+            "2: eth0    inet 10.0.0.23/24 brd 10.0.0.255 scope global eth0\\       valid_lft forever preferred_lft forever"
+          ],
+          "wlan": [],
+          "gpu": [
+            "ii  hobot-audio-config                               5.1.1-20260930151236                 arm64        Configuration files of audio hat",
+            "ii  hobot-camera                                     5.1.1-20260930150722                 arm64        Camera Sensor Support Package",
+            "ii  hobot-configs                                    5.1.1-20260930151235                 arm64        Hobot custom system configuration"
+          ],
+          "vnc": [
+            "x11vnc",
+            "x11vnc          x11vnc -display :99 -forever -shared -rfbport 5900                  -o /tmp/x11vnc99.log"
+          ],
+          "x11": [
+            "DISPLAY=",
+            "X99"
+          ],
+          "suite": [
+            "python3 pip3 gcc g++ make cmake"
+          ],
+          "hbm": [
+            "hrt_model_exec",
+            "/usr/hobot/bin:",
+            "auto-trace",
+            "bridge",
+            "ctstat",
+            "devmem",
+            "drobot-can-transceiver-ctrl.sh",
+            "dump_server",
+            "dump_stack.elf"
+          ],
+          "uptime": [
+            "11:16:57 up 40 days,  2:25,  0 user,  load average: 7.19, 6.91, 6.82"
+          ],
+          "end": []
+        },
+        "probedAt": "2026-12-19T11:16:56.890Z"
+      }
+    },
+    {
+      "name": "exec: identity",
+      "ok": true,
+      "ms": 82,
+      "value": {
+        "code": 0,
+        "signal": "",
+        "stdout": "user=root host=<board-host>\nPRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\n\nLinux <board-host> 6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940 #38 SMP PREEMPT_RT Wed Jun 10 21:07:32 CST 2026 aarch64 aarch64 aarch64 GNU/Linux\n",
+        "stderr": "",
+        "durationMs": 6
+      }
+    },
+    {
+      "name": "exec: ros/tros availability",
+      "ok": true,
+      "ms": 88,
+      "value": {
+        "code": 0,
+        "signal": "",
+        "stdout": "/opt/ros/jazzy\n/opt/tros/jazzy\n---\n/usr/hobot/bin/hrt_model_exec\n---\n5.1.0\n",
+        "stderr": "",
+        "durationMs": 10
+      }
+    },
+    {
+      "name": "exec: timeout handling",
+      "ok": true,
+      "ms": 2080,
+      "value": {
+        "code": 0,
+        "signal": "",
+        "stdout": "done-after-2s\n",
+        "stderr": "",
+        "durationMs": 2004
+      }
+    },
+    {
+      "name": "ros env",
+      "ok": true,
+      "ms": 922,
+      "value": {
+        "code": 0,
+        "signal": "",
+        "stdout": "/opt/ros/jazzy\n/opt/tros/jazzy\n---setup---\n/opt/ros/jazzy/setup.bash\n/opt/tros/jazzy/setup.bash\n---tros-ros2---\n/opt/ros/jazzy/bin/ros2\n15\ndnn_node hobot_codec hobot_shm hobot_usb_cam mipi_cam \n---version---\n5.1.0\n",
+        "stderr": "",
+        "durationMs": 847
+      }
+    },
+    {
+      "name": "ros hbm",
+      "ok": true,
+      "ms": 103,
+      "value": {
+        "code": 0,
+        "signal": "",
+        "stdout": "@@hrt\n/usr/hobot/bin/hrt_model_exec\n@@models\ncenternet_resnet101_512x512_nv12.hbm\ndeeplabv3plus_dilation1248_1024x2048_nv12.hbm\ndeeplabv3plus_efficientnetb0_1024x2048_nv12.hbm\nefficientnet_lite0_224x224_nv12.hbm\nfastscnn_efficientnetb0_1024x2048_nv12.hbm\nfcos_efficientnetb0_512x512_nv12.hbm\nmobilenetv2_224x224_nv12.hbm\nresnet18_224x224_nv12.hbm\nresnet50_224x224_nv12.hbm\nssd_mobilenetv1_300x300_nv12.hbm\nunet_mobilenet_1024x2048_nv12.hbm\nvargconvnet_224x224_nv12.hbm\nyolo11n_detect_nashp_640x640_nv12.hbm\nyolo11n_pose_nashp_640x640_nv12.hbm\nyolo11n_seg_nashp_640x640_nv12.hbm\nyolov10n_640x640_nv12.hbm\nyolov2_darknet19_608x608_nv12.hbm\nyolov3_darknet53_416x416_nv12.hbm\nyolov5x_672x672_nv12.hbm\nyolov8n_640x640_nv12.hbm\n@@bpu\nremoteproc_mcu0\nremoteproc_mcu1\nremoteproc_vdsp0\nremoteproc_vdsp1\nsoc:remoteproc_mcu0\n\nsoc:remoteproc_mcu1\n\nsoc:remoteproc_vdsp0\n\nsoc:remoteproc_vdsp1\n\n",
+        "stderr": "",
+        "durationMs": 28
+      }
+    },
+    {
+      "name": "ros network",
+      "ok": true,
+      "ms": 81,
+      "value": {
+        "code": 0,
+        "signal": "",
+        "stdout": "@@dev\n@@addr\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default  link-netnsid 0\n    inet 10.0.0.23/24 brd 10.0.0.255 scope global eth0\n       valid_lft forever preferred_lft forever\n@@wifi\n",
+        "stderr": "",
+        "durationMs": 6
+      }
+    },
+    {
+      "name": "ros logs",
+      "ok": true,
+      "ms": 103,
+      "value": {
+        "code": 0,
+        "signal": "",
+        "stdout": "@@uname\nLinux <board-host> 6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940 #38 SMP PREEMPT_RT Wed Jun 10 21:07:32 CST 2026 aarch64 aarch64 aarch64 GNU/Linux\n@@dmesg\n[3449325.253699] bpu-core: bpu core mem alloc mem addr addr = 0xffff8000560f0000, 0x420ccf0000, 0xfe8000000, 0xffe000000, 0x2000000\n[3449325.253713] bpu-core: bpu core mem alloc mem addr addr = 0xffff800020b60000, 0x4200c10000, 0xfe7e00000, 0xff7200000, 0x100000\n[3449326.221708] bpu-core: bpu core mem alloc mem addr addr = 0xffff800058100000, 0x420ed80000, 0xfe6000000, 0xffe000000, 0x2000000\n[3449326.221722] bpu-core: bpu core mem alloc mem addr addr = 0xffff800021090000, 0x4200d10000, 0xff1a00000, 0xff8900000, 0x100000\n[3449327.189693] bpu-core: bpu core mem alloc mem addr addr = 0xffff80005a110000, 0x4210e10000, 0xfe4000000, 0xffe000000, 0x2000000\n[3449327.189727] bpu-core: bpu core mem alloc mem addr addr = 0xffff800021200000, 0x4200e10000, 0xfe3f00000, 0xff5d00000, 0x100000\n[3449407.545114] bpu-core: bpu core mem alloc mem addr addr = 0xffff8000540e0000, 0x420ac60000, 0xffc000000, 0xffe000000, 0x2000000\n[3449407.545197] bpu-core: bpu core mem alloc mem addr addr = 0xffff80001a800000, 0x4200b00000, 0xff3200000, 0xfeea00000, 0x100000\n[3449408.517079] bpu-core: bpu core mem alloc mem addr addr = 0xffff8000560f0000, 0x420ccf0000, 0xfe8000000, 0xffe000000, 0x2000000\n[3449408.517092] bpu-core: bpu core mem alloc mem addr addr = 0xffff800020b60000, 0x4200c10000, 0xfe7b00000, 0xff6b00000, 0x100000\n[3449409.485061] bpu-core: bpu core mem alloc mem addr addr = 0xffff800058100000, 0x420ed80000, 0xfe6000000, 0xffe000000, 0x2000000\n[3449409.485094] bpu-core: bpu core mem alloc mem addr addr = 0xffff800021090000, 0x4200d10000, 0xfe5d00000, 0xff6400000, 0x100000\n[3449410.453055] bpu-core: bpu core mem alloc mem addr addr = 0xffff80005a110000, 0x4210e10000, 0xfe4000000, 0xffe000000, 0x2000000\n[3449410.453068] bpu-core: bpu core mem alloc mem addr addr = 0xffff800021200000, 0x4200e10000, 0xff1600000, 0xff7a00000, 0x100000\n[3449550.359990] bpu-core: bpu core mem alloc mem addr addr = 0xffff8000540e0000, 0x420ac60000, 0xffc000000, 0xffe000000, 0x2000000\n[3449550.360074] bpu-core: bpu core mem alloc mem addr addr = 0xffff80001a800000, 0x4200b00000, 0xff2b00000, 0xfee200000, 0x100000\n[3449551.315972] bpu-core: bpu core mem alloc mem addr addr = 0xffff8000560f0000, 0x420ccf0000, 0xfe8000000, 0xffe000000, 0x2000000\n[3449551.315985] bpu-core: bpu core mem alloc mem addr addr = 0xffff800020b60000, 0x4200c10000, 0xfe7900000, 0xff6300000, 0x100000\n[3449552.276051] bpu-core: bpu core mem alloc mem addr addr = 0xffff800058100000, 0x420ed80000, 0xfe6000000, 0xffe000000, 0x2000000\n[3449552.276066] bpu-core: bpu core mem alloc mem addr addr = 0xffff800021090000, 0x4200d10000, 0xfe5d00000, 0xff6400000, 0x100000\n[3449553.244019] bpu-core: bpu core mem alloc mem addr addr = 0xffff80005a110000, 0x4210e10000, 0xfe4000000, 0xffe000000, 0x2000000\n[3449553.244032] bpu-core: bpu core mem alloc mem addr addr = 0xffff800021200000, 0x4200e10000, 0xff1f00000, 0xffb500000, 0x100000\n[3464649.767632] bpu-core: bpu core mem alloc mem addr addr = 0xffff8000540e0000, 0x420ac60000, 0xffc000000, 0xffe000000, 0x2000000\n[3464649.767645] bpu-core: bpu core mem alloc mem addr addr = 0xffff80001a800000, 0x4200b00000, 0xff3a00000, 0xfef200000, 0x100000\n[3464650.723625] bpu-core: bpu core mem alloc mem addr addr = 0xffff8000560f0000, 0x420ccf0000, 0xfe8000000, 0xffe000000, 0x2000000\n[3464650.723638] bpu-core: bpu core mem alloc mem addr addr = 0xffff800020b60000, 0x4200c10000, 0xffbc00000, 0xffdb00000, 0x100000\n[3464651.691629] bpu-core: bpu core mem alloc mem addr addr = 0xffff800058100000, 0x420ed80000, 0xfe6000000, 0xffe000000, 0x2000000\n[3464651.691643] bpu-core: bpu core mem alloc mem addr addr = 0xffff800021090000, 0x4200d10000, 0xff1b00000, 0xffa800000, 0x100000\n[3464652.659611] bpu-core: bpu core mem alloc mem addr addr = 0xffff80005a110000, 0x4210e10000, 0xfe4000000, 0xffe000000, 0x2000000\n[3464652.659625] bpu-core: bpu core mem alloc mem addr addr = 0xffff800021200000, 0x4200e10000, 0xff1800000, 0xff9c00000, 0x100000\n@@journal\n-- No entries --\n",
+        "stderr": "",
+        "durationMs": 28
+      }
+    },
+    {
+      "name": "shell: open, input, read, close",
+      "ok": true,
+      "ms": 1725,
+      "value": {
+        "received": false,
+        "aarch64": true,
+        "tail": "uname -m; pwd\r\n\u001b[?2004l\raarch64\r\n/root\r\n\u001b[?2004h\u001b]0;root@<board-host>: ~\u0007root@<board-host>:~# "
+      }
+    },
+    {
+      "name": "files: list /",
+      "ok": true,
+      "ms": 306,
+      "value": {
+        "count": 26,
+        "names": [
+          "run/",
+          "dev/",
+          "usr/",
+          "srv/",
+          "opt/",
+          "sys/",
+          "sbin",
+          "mnt/",
+          "lib",
+          "root/",
+          "tmp/",
+          "var/"
+        ]
+      }
+    },
+    {
+      "name": "files: write + read /tmp/rdk-workbench-test.txt",
+      "ok": true,
+      "ms": 568,
+      "value": {
+        "bytes": 56,
+        "match": true
+      }
+    },
+    {
+      "name": "files: upload + download roundtrip",
+      "ok": true,
+      "ms": 1275,
+      "value": {
+        "uploaded": 307200,
+        "downloaded": 307200,
+        "identical": true
+      }
+    },
+    {
+      "name": "vnc prepare (board environment probe)",
+      "ok": true,
+      "ms": 109,
+      "value": {
+        "deviceId": "dev-mxubo5vh-1517",
+        "output": "@@bin\n/usr/bin/x11vnc\n@@pkg\nx11vnc 0.9.16-10\n@@sock\nX99\n@@listen\nLISTEN 0      32           0.0.0.0:5900       0.0.0.0:*    users:((\"x11vnc\",pid=560682,fd=8))                         \nLISTEN 0      32              [::]:5900          [::]:*    users:((\"x11vnc\",pid=560682,fd=9))                         \n@@disp\n/root/.Xauthority\n@@os\nubuntu noble\n"
+      }
+    },
+    {
+      "name": "vnc start",
+      "ok": true,
+      "ms": 442,
+      "value": {
+        "state": "connected",
+        "error": "",
+        "port": 5900,
+        "width": 1024,
+        "height": 640
+      }
+    },
+    {
+      "name": "vnc first frame reaches viewers via WebSocket-style encode",
+      "ok": true,
+      "ms": 253,
+      "value": {
+        "afterMs": 253,
+        "frameBytes": 23303
+      }
+    },
+    {
+      "name": "vnc screenshot",
+      "ok": true,
+      "ms": 40,
+      "value": {
+        "width": 1024,
+        "height": 640,
+        "bytes": 22529
+      }
+    },
+    {
+      "name": "vnc pointer + key (and incremental frame after input)",
+      "ok": true,
+      "ms": 4488,
+      "value": {
+        "sent": true,
+        "state": "connected",
+        "framesBefore": 1,
+        "framesAfter": 1,
+        "frameJavaError": ""
+      }
+    },
+    {
+      "name": "vnc stop",
+      "ok": true,
+      "ms": 1,
+      "value": {
+        "stopped": true
+      }
+    },
+    {
+      "name": "local flash: caps / targets / images",
+      "ok": true,
+      "ms": 33,
+      "value": {
+        "modes": [
+          "tf:available",
+          "emmc:guide-only",
+          "xburn-s100:guide-only",
+          "xburn:guide-only"
+        ],
+        "xzAvailable": true,
+        "targetCount": 0,
+        "images": []
+      }
+    },
+    {
+      "name": "local flash: dry-run pipeline with a synthetic .img.gz (named rdk-x5)",
+      "ok": true,
+      "ms": 39,
+      "value": {
+        "state": "done",
+        "bytesDone": 524288,
+        "dryRun": true,
+        "error": ""
+      }
+    }
+  ],
+  "vncEnv": "@@bin\n/usr/bin/x11vnc\n@@pkg\nx11vnc 0.9.16-10\n@@sock\nX99\n@@listen\nLISTEN 0      32           0.0.0.0:5900       0.0.0.0:*    users:((\"x11vnc\",pid=560682,fd=8))                         \nLISTEN 0      32              [::]:5900          [::]:*    users:((\"x11vnc\",pid=560682,fd=9))                         \n@@disp\n/root/.Xauthority\n@@os\nubuntu noble\n"
+}

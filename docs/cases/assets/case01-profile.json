@@ -1,0 +1,44 @@
+{
+  "boardId": "rdk-s600",
+  "family": "rdk-s",
+  "label": "RDK S600",
+  "chipGuess": "s600",
+  "arch": "aarch64",
+  "uname": "Linux <board-host> 6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940 #38 SMP PREEMPT_RT Wed Jun 10 21:07:32 CST 2026 aarch64 aarch64 aarch64 GNU/Linux",
+  "osPretty": "Ubuntu 24.04.5 LTS",
+  "osVersion": "24.04",
+  "modelRaw": "D-Robotics RDK S600 MCB V0p2 D-Robotics RDK S600 MCB V0p2",
+  "hostname": "<board-host>",
+  "cpu": "Cortex-A78AE",
+  "cores": "18",
+  "memory": "24131 MB",
+  "disk": {
+    "total": "45G",
+    "used": "19G",
+    "avail": "24G",
+    "pct": "45%"
+  },
+  "addresses": [
+    "2: eth0 inet 10.0.0.23/24 brd 10.0.0.255 scope global eth0\\ valid_lft forever preferred_lft forever"
+  ],
+  "rosSetups": [
+    "/opt/tros/jazzy/setup.bash",
+    "/opt/ros/jazzy/setup.bash"
+  ],
+  "ros2Binary": "/opt/tros/jazzy/setup.bash => /opt/ros/jazzy/bin/ros2",
+  "vncBinaries": [
+    "x11vnc"
+  ],
+  "hbmTools": [
+    "hrt_model_exec",
+    "auto-trace",
+    "bridge",
+    "ctstat",
+    "devmem",
+    "drobot-can-transceiver-ctrl.sh"
+  ],
+  "rdkRelease": [
+    "5.1.0"
+  ],
+  "uptime": "11:15:33 up 40 days,  2:24,  0 user,  load average: 5.70, 6.52, 6.69"
+}

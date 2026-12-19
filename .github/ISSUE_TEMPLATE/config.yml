@@ -1,0 +1,9 @@
+# 关闭空白 issue：请从下面三个模板中选择，信息不全的 issue 很难复现。
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 私下报告安全漏洞 / Report a vulnerability privately
+    url: https://github.com/QiaolongLi1201/dsh-rdkstudio/security/advisories/new
+    about: 凭据泄露、认证绕过、任意文件写入、命令注入等请走 GitHub Security Advisories，不要公开开 issue。规则见 SECURITY.md。
+  - name: 📖 使用手册与故障排查 / Usage manual & troubleshooting
+    url: https://github.com/QiaolongLi1201/dsh-rdkstudio/blob/main/docs/USAGE.md
+    about: 先看 docs/USAGE.md 第 5 节「故障排查」与 docs/VERIFICATION.md 的「未验证 / 已知限制」，再决定是否开 issue。

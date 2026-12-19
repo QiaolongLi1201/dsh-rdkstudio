@@ -1,0 +1,17 @@
+$ uname -r (truncated)
+user=root host=<board-host>
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_CODENAME=noble
+6.1.158-rt58-DR-5.1.0-2606102106-g369e4b
+18
+24131 MB
+
+$ (source /opt/tros/jazzy/setup.bash) ros2 ...
+ROS_DISTRO=jazzy
+/opt/ros/jazzy/bin/ros2
+16
+dnn_node hobot_codec hobot_shm hobot_usb_cam mipi_cam 
+/parameter_events /rosout /t_probe
+
+$ sleep 5; echo never   # timeoutMs=1500
+Command timed out after 1500ms

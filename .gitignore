@@ -1,0 +1,14 @@
+# dependencies
+node_modules/
+# build/test scratch
+*.tgz
+.dsh-verify/
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+# local env / credentials (never commit)
+.env
+.env.*
+*.local.json

@@ -1,0 +1,101 @@
+{
+  "name": "dsh-rdkstudio",
+  "version": "1.0.0",
+  "description": "RDK Workbench — an AI-native workbench for D-Robotics RDK X/S boards as a DeepSeek Harness plugin: SSH devices with auto-probe, TF image flashing, VNC remote desktop over an SSH tunnel, xterm terminal, SFTP files, TROS/ROS 2 & BPU checks, and eleven rdk_* agent tools.",
+  "license": "MIT",
+  "author": "Qiaolong Li <qiaolong.li@d-robotics.cc>",
+  "homepage": "https://github.com/QiaolongLi1201/dsh-rdkstudio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/QiaolongLi1201/dsh-rdkstudio/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "rdk",
+    "rdk-studio",
+    "d-robotics",
+    "rdk-x5",
+    "rdk-s600",
+    "vnc",
+    "ssh",
+    "tros",
+    "ros2",
+    "bpu"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./assets/*": "./lib/assets/*"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/preview.svg",
+    "docs/USAGE.md",
+    "docs/USAGE.en.md",
+    "icon.svg",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "CHANGELOG.md",
+    "README.md",
+    "package.json",
+    "README.zh-CN.md",
+    "RELEASING.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.3",
+    "node": ">=20.14"
+  },
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "ssh2": "^1.17.0",
+    "ws": "^8.18.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "test:ci": "node scripts/run-tests.mjs",
+    "check:client": "node scripts/build-client.mjs && git diff --exit-code -- client.js",
+    "check:syntax": "node --experimental-vm-modules scripts/check-syntax.mjs",
+    "check:tokens": "node scripts/check-css.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "pack:check": "npm pack --dry-run",
+    "verify:install": "node scripts/verify-install.mjs",
+    "verify:ui": "node scripts/ui-verify.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

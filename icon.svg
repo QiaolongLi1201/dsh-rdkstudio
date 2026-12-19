@@ -1,0 +1,12 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rdkStudioIconG" x1="6" y1="5" x2="30" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2f7cf6"/>
+      <stop offset="1" stop-color="#17a67a"/>
+    </linearGradient>
+  </defs>
+  <rect x="5.4" y="5.4" width="25.2" height="25.2" rx="7.6" stroke="url(#rdkStudioIconG)" stroke-width="2.4"/>
+  <path d="M17.4 10.6l1.55 3.75 3.75 1.55-3.75 1.55L17.4 21.2l-1.55-3.75-3.75-1.55 3.75-1.55L17.4 10.6z" fill="url(#rdkStudioIconG)"/>
+  <circle cx="24.2" cy="24.2" r="2.1" fill="#17a67a"/>
+  <path d="M10.6 25.6h6.2M10.6 22.4h2.8" stroke="#2f7cf6" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

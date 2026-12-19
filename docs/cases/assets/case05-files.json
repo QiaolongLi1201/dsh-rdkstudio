@@ -1,0 +1,19 @@
+{
+  "listing": [
+    {
+      "name": "result.jpg",
+      "isDir": false,
+      "size": 118790
+    },
+    {
+      "name": "detection_demo.py",
+      "isDir": false,
+      "size": 3218
+    }
+  ],
+  "scriptBytes": 2960,
+  "scriptHead": "#!/usr/bin/env python3\n\"\"\"RDK S600 板端目标检测应用（RDK Studio 演示用）\n",
+  "writeReadMatch": true,
+  "uploaded": 262144,
+  "roundtripIdentical": true
+}

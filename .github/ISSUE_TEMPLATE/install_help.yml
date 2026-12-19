@@ -1,0 +1,146 @@
+name: 🧰 安装 / 兼容问题 / Install & compatibility
+description: 装不上、启用后看不到入口、版本不兼容（engine.dsh 报错）、依赖或构建失败。
+title: "[Install] "
+labels: ["install", "compatibility", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 安装前须知（先对一遍，很多问题出在这里）
+        - "**DSH 版本**：`package.json` 声明 `engines.dsh: ^0.3.0-rc.3`，在 `0.3.0-rc.3` 上实测。**其它 DSH 版本会被插件管理器以 `incompatible-version` 拒绝，这是预期行为而不是 bug**；请先写明你的 DSH 版本。"
+        - "**Node 版本**：仅当从源码运行/开发时需要 Node `>=20.14`（测试入口按版本条件加 `--test-force-exit`）。"
+        - "**三种安装途径**（详见 [README.md](../blob/main/README.md#install)）："
+          1. 本地目录 / tarball：`dsh plugin --profile <profile> add /abs/path/to/dsh-rdkstudio`，或在 Plugins → Add plugin 里选目录；
+          2. GitHub git spec（仓库公开后）：`dsh plugin --profile <profile> add "git+https://github.com/QiaolongLi1201/dsh-rdkstudio.git#<40 位 commit>"`；
+          3. npm registry：**截至 1.0.0 发布说明，尚未发布到 npm**，`npm view dsh-rdkstudio` 返回 404 属正常；发布后为 `dsh plugin --profile <profile> add dsh-rdkstudio@1.0.0`。
+        - "**启用后**：侧栏出现「RDK Workbench / RDK 工作台」，并注册 11 个 `rdk_*` 工具；没出现先在 Plugins 里把行 `rdkstudio-workbench` 打开。"
+        - 从旧 `@local/dsh-rdkstudio` 0.1.0 迁移：先移除旧 bundle 再装 `dsh-rdkstudio`；`$DSH_HOME/rdkstudio/state.json` 里的设备会保留。
+
+        提交时**不要粘贴**：真实密码、私钥、VNC 口令、npm / GitHub token、固件、未脱敏的内网地址。`dsh --version`、报错原文与已脱敏的 `engine.dsh` 报错信息是必须的。
+
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: 安装方式
+      options:
+        - 本地目录（link / Plugins → Add plugin / `dsh plugin add /abs/path`）
+        - 本地 tarball（`npm pack` 生成的 `.tgz`）
+        - GitHub git spec（`git+https://…#<commit>`）
+        - npm registry（`dsh-rdkstudio@1.0.0`）
+        - 不确定 / 其他
+    validations:
+      required: true
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本与形态
+      description: "`dsh --version` 的输出；并写明 Desktop 应用 / Web / CLI。桌面应用可写应用菜单里的版本号。"
+      placeholder: "0.3.0-rc.3 · Desktop"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - macOS（Apple Silicon）
+        - macOS（Intel）
+        - Ubuntu / Debian
+        - 其他 Linux
+        - Windows（WSL）
+        - Windows（原生，非官方支持路径）
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: 系统版本与架构
+      placeholder: "macOS 14.5 arm64 / Ubuntu 24.04 x86_64"
+
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js 与 npm 版本（从源码安装/构建时必填）
+      description: "`node --version && npm --version`。通过 DSH 自带运行时安装可写「内置」。"
+      placeholder: "v22.22.3 / 10.9.4"
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本
+      description: 目标版本（如 `dsh-rdkstudio@1.0.0`）或本地目录 `package.json` 的 version。
+      placeholder: "1.0.0"
+
+  - type: textarea
+    id: dsh-error
+    attributes:
+      label: "`engine.dsh` 报错信息 / 安装报错原文"
+      description: 把插件管理器返回的整段错误贴上来（尤其 `incompatible-version`、`engines.dsh`、缺失依赖、构建失败等），**删除任何 token、密码、本地私有路径之外无需打码的路径请自行判断**。
+      render: text
+      placeholder: |
+        e.g. plugin_manager install_bundle → { ok: false, error: "incompatible-version: requires engine.dsh ^0.3.0-rc.3, got ..." }
+    validations:
+      required: true
+
+  - type: input
+    id: dsh-version-cmd
+    attributes:
+      label: "`dsh --version` 的实际输出"
+      description: 如果 `dsh` 命令不在 PATH 中，请写「命令不存在」以及你安装 DSH 的方式（桌面应用 / npm 全局 / 源码）。
+      placeholder: "dsh 0.3.0-rc.3"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从安装/启用开始，按顺序写到失败的那一步。
+      placeholder: |
+        1. 克隆仓库并执行 npm ci
+        2. 在 DSH 中 install_bundle → target=/abs/path/to/dsh-rdkstudio
+        3. 启用 rdkstudio-workbench
+        4. 出现错误：……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: "安装成功；侧栏出现 RDK 工作台；11 个 rdk_* 工具注册。"
+
+  - type: dropdown
+    id: after-install
+    attributes:
+      label: 安装后的现象
+      multiple: true
+      options:
+        - 安装/启用步骤就报错，无法继续
+        - 启用成功但侧栏没有入口
+        - 侧栏有入口但面板空白 / 报错
+        - rdk_* 工具没有注册
+        - "`/api/rdkstudio/*` 返回 401 / 403 / 404"
+        - "`npm ci` 或 `npm run build` 失败"
+        - 其他
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与检查输出（已脱敏）
+      description: 可附 `npm ci` 末尾、`node --version`、`dsh --version`、DSH 控制台里与 `rdkstudio` 有关的行、插件管理器返回。**不要贴 token、密码、私钥或固件。**
+      render: text
+      placeholder: "（粘贴已脱敏的输出）"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已对照 README「Install」与 docs/USAGE.md 确认了支持版本（DSH 0.3.0-rc.3、Node >=20.14）与三种安装途径。
+          required: true
+        - label: 我确认粘贴的内容里没有密码、私钥、VNC 口令、token、固件或未脱敏的内网地址。
+          required: true

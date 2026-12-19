@@ -1,0 +1,20 @@
+cd /root/studio_demo && pwd && ls -la detection_demo.py | awk '{print $5, $9}'
+/root/studio_demo
+3218 detection_demo.py
+root@<board-host>:~/studio_demo# 
+---
+ps -o pid,comm,args -p $(pgrep -x x11vnc | head -1) 2>/dev/null | tail -1 | cut -c1-80
+ 560682 x11vnc          x11vnc -display :99 -forever -shared -rfbport 5900      
+root@<board-host>:~/studio_demo# 
+---
+python3 - <<'PY'
+> import os
+> print("cpus", os.cpu_count())
+> print("rclpy", __import__("rclpy").__name__)
+> PY
+cpus 18
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+ModuleNotFoundError: No module named 'rclpy'
+root@<board-host>:~/studio_demo# 
+---

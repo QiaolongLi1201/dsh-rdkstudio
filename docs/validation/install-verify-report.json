@@ -1,0 +1,99 @@
+{
+  "at": "2026-12-19T11:41:22.743Z",
+  "tarball": "dsh-rdkstudio-1.0.0.tgz",
+  "entries": 36,
+  "node": "v24.22.3",
+  "dsh": "0.3.0-rc.3",
+  "results": [
+    {
+      "name": "npm pack produced a tarball",
+      "ok": true,
+      "detail": "dsh-rdkstudio-1.0.0.tgz"
+    },
+    {
+      "name": "tarball contains entry/client/patch/license/third-party docs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tarball excludes node_modules and tests",
+      "ok": true,
+      "detail": "36 entries"
+    },
+    {
+      "name": "unpacked tarball has runtime dependencies installed (npm install --omit=dev)",
+      "ok": true,
+      "detail": "11 packages"
+    },
+    {
+      "name": "manifest: name/version/license/engines",
+      "ok": true,
+      "detail": "dsh-rdkstudio@1.0.0 MIT dsh ^0.3.0-rc.3"
+    },
+    {
+      "name": "patch inserts a row whose name equals the package name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "client bundle registers module id === package name",
+      "ok": true,
+      "detail": "dsh-rdkstudio"
+    },
+    {
+      "name": "fresh isolated profile created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dsh plugin add <unpacked tarball> installs the bundle into the isolated profile",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "profile records the dependency and lists the bundle",
+      "ok": true,
+      "detail": "{\"dsh-rdkstudio\":\"link:<tmp>\"}"
+    },
+    {
+      "name": "installed bundle boots in isolated DSH Web",
+      "ok": true,
+      "detail": "(launch URL captured)"
+    },
+    {
+      "name": "unauthenticated GET /api/rdkstudio/state is refused (401)",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "authenticated GET /api/rdkstudio/state returns the service state",
+      "ok": true,
+      "detail": "version=1.0.0 storage.secure=true"
+    },
+    {
+      "name": "flash capabilities available through the installed API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vendored xterm.js is served to the authenticated owner only",
+      "ok": true,
+      "detail": "HTTP 200 289255 bytes"
+    },
+    {
+      "name": "unauthenticated WebSocket upgrade is refused (401)",
+      "ok": true,
+      "detail": "got 401"
+    },
+    {
+      "name": "owner-authenticated WebSocket opens and the server pushes a state message",
+      "ok": true,
+      "detail": "{\"type\":\"state\",\"state\":{\"version\":\"1.0.0\",\"platform\":\"darwin\",\"arch\":\"arm64\",\"storage\":{\"stateFile\":\"<tmp>"
+    },
+    {
+      "name": "dsh plugin remove uninstalls the bundle cleanly",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

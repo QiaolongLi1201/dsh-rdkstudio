@@ -1,0 +1,7 @@
+{
+  "env": "/opt/ros/jazzy\n/opt/tros/jazzy\n---setup---\n/opt/ros/jazzy/setup.bash\n/opt/tros/jazzy/setup.bash\n---tros-ros2---\n/opt/ros/jazzy/bin/ros2\n15\ndnn_node hobot_codec hobot_shm hobot_usb_cam mipi_cam \n---version---\n5.1.0",
+  "topics": "/parameter_events\n/rosout\n/t_probe",
+  "topicsExit": 0,
+  "nodes": "(当前无运行中的 ROS 2 节点)",
+  "hbm": "@@hrt\n/usr/hobot/bin/hrt_model_exec\n@@models\ncenternet_resnet101_512x512_nv12.hbm\ndeeplabv3plus_dilation1248_1024x2048_nv12.hbm\ndeeplabv3plus_efficientnetb0_1024x2048_nv12.hbm\nefficientnet_lite0_224x224_nv12.hbm\nfastscnn_efficientnetb0_1024x2048_nv12.hbm\nfcos_efficientnetb0_512x512_nv12.hbm\nmobilenetv2_224x224_nv12.hbm\nresnet18_224x224_nv12.hbm\nresnet50_224x224_nv12.hbm\nssd_mobilenetv1_300x300_nv12.hbm\nunet_mobilenet_1024x2048_nv12.hbm\nvargconvnet_224x224_nv12.hbm\nyolo11n_detect_nashp_640x640_nv12.hbm\nyolo11n_pose_nashp_640x640_nv12.hbm\nyolo11n_seg_nashp_640x640_nv12.hbm\nyolov10n_640x640_nv12.hbm\nyolov2_darknet19_608x608_nv12.hbm\nyolov3_darknet53_416x416_nv12.hbm\nyolov5x_672x672_nv12.hbm\nyol"
+}

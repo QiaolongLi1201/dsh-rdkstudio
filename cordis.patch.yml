@@ -1,0 +1,8 @@
+# RDK Workbench (dsh-rdkstudio) bundle layer: inserts one Host plugin row.
+# The package name here must equal package.json name and the Client module id.
+# The plugin serves /api/rdkstudio (HTTP + WebSocket) and registers rdk_* agent tools.
+# Disable this row (or the bundle) to turn the Workbench off; data stays in $DSH_HOME/rdkstudio.
+- insert:
+    - id: rdkstudio-workbench
+      name: 'dsh-rdkstudio'
+      config: {}

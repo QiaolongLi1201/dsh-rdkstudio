@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "RDK 工作台",
+    "description": "面向地瓜机器人 RDK X3/X5/S100/S100P/S600 的 AI 原生开发工作台。启用后在左侧栏出现「RDK 工作台」入口和一个主面板，内置五个实时联动工具：① 连接设备——SSH 握手并自动探测板型、系统、内核、内存、磁盘、IP、ROS/TROS、VNC 组件与 BPU；② 烧录镜像——X3/X5 的 TF/SD 卡向导，支持 .img/.img.xz/.img.gz、仅试运行、进度与回读校验，eMMC 与 S100/S100P/S600 给出 XBurn 指引而不误写；③ 远程桌面——内置 RFB/VNC 客户端经 SSH 隧道直连板端桌面，支持画质调节、只看不操作、发送剪贴板与按键；④ 终端与文件——xterm.js 交互式 SSH 终端与 SFTP 浏览/编辑/上传/下载；⑤ RDK 开发——TROS/ROS 2 环境、话题、节点与 BPU/.hbm 模型检查。面板的每个操作同时以 rdk_* 工具（rdk_guide、rdk_devices、rdk_connect、rdk_status、rdk_exec、rdk_files、rdk_vnc、rdk_shell、rdk_flash、rdk_ros、rdk_prompt_for_session）提供给 DeepSeek，人和 AI 共用同一个引擎，在对话里就能让 DeepSeek 体检板卡、看屏、执行命令。凭据只保存在本机的 $DSH_HOME/rdkstudio，不出现在对话与元数据中。禁用插件会移除面板、路由与工具，已保存设备保留。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

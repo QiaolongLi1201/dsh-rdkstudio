@@ -1,0 +1,373 @@
+{
+  "at": "2026-12-19T11:15:54.131Z",
+  "host": "rdk-sandbox.example.invalid",
+  "port": 0,
+  "cases": [
+    {
+      "id": "01",
+      "title": "零配置接入：一条命令把开发板变成工作台设备，并自动生成板型体检档案",
+      "ok": true,
+      "ms": 846,
+      "at": "2026-12-19T11:15:33.093Z",
+      "data": {
+        "device": {
+          "id": "dev-mxubmdjr-17bw",
+          "name": "RDK S600 Sandbox",
+          "host": "rdk-sandbox.example.invalid",
+          "port": 0,
+          "username": "root",
+          "authMode": "password",
+          "hasSecret": true,
+          "modelOverride": null,
+          "createdAt": "2026-12-19T11:15:32.247Z",
+          "state": "online",
+          "lastError": "",
+          "lastErrorCode": "",
+          "connectedAt": "2026-12-19T11:15:32.588Z",
+          "profile": {
+            "boardId": "rdk-s600",
+            "family": "rdk-s",
+            "label": "RDK S600",
+            "chipGuess": "s600",
+            "arch": "aarch64",
+            "uname": "Linux <board-host> 6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940 #38 SMP PREEMPT_RT Wed Jun 10 21:07:32 CST 2026 aarch64 aarch64 aarch64 GNU/Linux",
+            "osPretty": "Ubuntu 24.04.5 LTS",
+            "osVersion": "24.04",
+            "modelRaw": "D-Robotics RDK S600 MCB V0p2 D-Robotics RDK S600 MCB V0p2",
+            "hostname": "<board-host>",
+            "cpu": "Cortex-A78AE",
+            "cores": "18",
+            "memory": "24131 MB",
+            "disk": {
+              "total": "45G",
+              "used": "19G",
+              "avail": "24G",
+              "pct": "45%"
+            },
+            "diskRaw": "45G|19G|24G|45%|/ userdata:45G|24G|45%",
+            "addresses": [
+              "2: eth0    inet 10.0.0.23/24 brd 10.0.0.255 scope global eth0\\       valid_lft forever preferred_lft forever"
+            ],
+            "wifi": [],
+            "x11Display": "DISPLAY=",
+            "x11Sockets": [
+              "X99"
+            ],
+            "desktopProcesses": [
+              "x11vnc",
+              "x11vnc          x11vnc -display :99 -forever -shared -rfbport 5900                  -o /tmp/x11vnc99.log"
+            ],
+            "vncBinaries": [
+              "x11vnc"
+            ],
+            "rosSetups": [
+              "/opt/tros/jazzy/setup.bash",
+              "/opt/ros/jazzy/setup.bash"
+            ],
+            "ros2Binary": "/opt/tros/jazzy/setup.bash => /opt/ros/jazzy/bin/ros2",
+            "rosEnv": [],
+            "tools": [
+              "python3",
+              "pip3",
+              "gcc",
+              "g++",
+              "make",
+              "cmake"
+            ],
+            "hbmTools": [
+              "hrt_model_exec",
+              "auto-trace",
+              "bridge",
+              "ctstat",
+              "devmem",
+              "drobot-can-transceiver-ctrl.sh"
+            ],
+            "rdkRelease": [
+              "5.1.0"
+            ],
+            "uptime": "11:15:33 up 40 days,  2:24,  0 user,  load average: 5.70, 6.52, 6.69",
+            "detectedAt": "2026-12-19T11:15:33.091Z",
+            "rawSections": {
+              "uname": [
+                "Linux <board-host> 6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940 #38 SMP PREEMPT_RT Wed Jun 10 21:07:32 CST 2026 aarch64 aarch64 aarch64 GNU/Linux"
+              ],
+              "os": [
+                "Ubuntu 24.04.5 LTS|24.04|noble"
+              ],
+              "model": [
+                "D-Robotics RDK S600 MCB V0p2",
+                "D-Robotics RDK S600 MCB V0p2"
+              ],
+              "compat": [
+                "drobot,S600|",
+                "drobot,S600|"
+              ],
+              "cpu": [
+                "Cortex-A78AE"
+              ],
+              "nproc": [
+                "18"
+              ],
+              "mem": [
+                "24131 MB"
+              ],
+              "disk": [
+                "45G|19G|24G|45%|/",
+                "userdata:45G|24G|45%"
+              ],
+              "kernelver": [
+                "6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940"
+              ],
+              "arch": [
+                "aarch64"
+              ],
+              "bpurnl": [],
+              "rdk_ver": [
+                "5.1.0"
+              ],
+              "tros": [
+                "/opt/ros/jazzy/setup.bash",
+                "/opt/tros/jazzy/setup.bash"
+              ],
+              "rosbin": [
+                "/opt/tros/jazzy/setup.bash => /opt/ros/jazzy/bin/ros2"
+              ],
+              "ros_env": [],
+              "hostname": [
+                "<board-host>"
+              ],
+              "ip": [
+                "2: eth0    inet 10.0.0.23/24 brd 10.0.0.255 scope global eth0\\       valid_lft forever preferred_lft forever"
+              ],
+              "wlan": [],
+              "gpu": [
+                "ii  hobot-audio-config                               5.1.1-20260930151236                 arm64        Configuration files of audio hat",
+                "ii  hobot-camera                                     5.1.1-20260930150722                 arm64        Camera Sensor Support Package",
+                "ii  hobot-configs                                    5.1.1-20260930151235                 arm64        Hobot custom system configuration"
+              ],
+              "vnc": [
+                "x11vnc",
+                "x11vnc          x11vnc -display :99 -forever -shared -rfbport 5900                  -o /tmp/x11vnc99.log"
+              ],
+              "x11": [
+                "DISPLAY=",
+                "X99"
+              ],
+              "suite": [
+                "python3 pip3 gcc g++ make cmake"
+              ],
+              "hbm": [
+                "hrt_model_exec",
+                "/usr/hobot/bin:",
+                "auto-trace",
+                "bridge",
+                "ctstat",
+                "devmem",
+                "drobot-can-transceiver-ctrl.sh",
+                "dump_server",
+                "dump_stack.elf"
+              ],
+              "uptime": [
+                "11:15:33 up 40 days,  2:24,  0 user,  load average: 5.70, 6.52, 6.69"
+              ],
+              "end": []
+            },
+            "probedAt": "2026-12-19T11:15:33.091Z"
+          },
+          "credentialsMissing": false
+        },
+        "profile": {
+          "boardId": "rdk-s600",
+          "family": "rdk-s",
+          "label": "RDK S600",
+          "chipGuess": "s600",
+          "arch": "aarch64",
+          "uname": "Linux <board-host> 6.1.158-rt58-DR-5.1.0-2606102106-g369e4b-gb66940 #38 SMP PREEMPT_RT Wed Jun 10 21:07:32 CST 2026 aarch64 aarch64 aarch64 GNU/Linux",
+          "osPretty": "Ubuntu 24.04.5 LTS",
+          "osVersion": "24.04",
+          "modelRaw": "D-Robotics RDK S600 MCB V0p2 D-Robotics RDK S600 MCB V0p2",
+          "hostname": "<board-host>",
+          "cpu": "Cortex-A78AE",
+          "cores": "18",
+          "memory": "24131 MB",
+          "disk": {
+            "total": "45G",
+            "used": "19G",
+            "avail": "24G",
+            "pct": "45%"
+          },
+          "addresses": [
+            "2: eth0 inet 10.0.0.23/24 brd 10.0.0.255 scope global eth0\\ valid_lft forever preferred_lft forever"
+          ],
+          "rosSetups": [
+            "/opt/tros/jazzy/setup.bash",
+            "/opt/ros/jazzy/setup.bash"
+          ],
+          "ros2Binary": "/opt/tros/jazzy/setup.bash => /opt/ros/jazzy/bin/ros2",
+          "vncBinaries": [
+            "x11vnc"
+          ],
+          "hbmTools": [
+            "hrt_model_exec",
+            "auto-trace",
+            "bridge",
+            "ctstat",
+            "devmem",
+            "drobot-can-transceiver-ctrl.sh"
+          ],
+          "rdkRelease": [
+            "5.1.0"
+          ],
+          "uptime": "11:15:33 up 40 days,  2:24,  0 user,  load average: 5.70, 6.52, 6.69"
+        }
+      }
+    },
+    {
+      "id": "02",
+      "title": "rdk_exec 远程执行：带 TROS 环境、带超时保护",
+      "ok": true,
+      "ms": 4033,
+      "at": "2026-12-19T11:15:37.126Z",
+      "data": {
+        "osRel": "user=root host=<board-host>\nPRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nVERSION_CODENAME=noble\n6.1.158-rt58-DR-5.1.0-2606102106-g369e4b\n18\n24131 MB",
+        "trosStdout": "ROS_DISTRO=jazzy\n/opt/ros/jazzy/bin/ros2\n16\ndnn_node hobot_codec hobot_shm hobot_usb_cam mipi_cam \n/parameter_events /rosout /t_probe",
+        "trosExit": 0,
+        "timeout": "Command timed out after 1500ms"
+      }
+    },
+    {
+      "id": "03",
+      "title": "TROS/ROS 2 与 BPU 现场诊断（rdk_ros env/topics/nodes/hbm）",
+      "ok": true,
+      "ms": 2739,
+      "at": "2026-12-19T11:15:39.865Z",
+      "data": {
+        "env": "/opt/ros/jazzy\n/opt/tros/jazzy\n---setup---\n/opt/ros/jazzy/setup.bash\n/opt/tros/jazzy/setup.bash\n---tros-ros2---\n/opt/ros/jazzy/bin/ros2\n15\ndnn_node hobot_codec hobot_shm hobot_usb_cam mipi_cam \n---version---\n5.1.0",
+        "topics": "/parameter_events\n/rosout\n/t_probe",
+        "topicsExit": 0,
+        "nodes": "(当前无运行中的 ROS 2 节点)",
+        "hbm": "@@hrt\n/usr/hobot/bin/hrt_model_exec\n@@models\ncenternet_resnet101_512x512_nv12.hbm\ndeeplabv3plus_dilation1248_1024x2048_nv12.hbm\ndeeplabv3plus_efficientnetb0_1024x2048_nv12.hbm\nefficientnet_lite0_224x224_nv12.hbm\nfastscnn_efficientnetb0_1024x2048_nv12.hbm\nfcos_efficientnetb0_512x512_nv12.hbm\nmobilenetv2_224x224_nv12.hbm\nresnet18_224x224_nv12.hbm\nresnet50_224x224_nv12.hbm\nssd_mobilenetv1_300x300_nv12.hbm\nunet_mobilenet_1024x2048_nv12.hbm\nvargconvnet_224x224_nv12.hbm\nyolo11n_detect_nashp_640x640_nv12.hbm\nyolo11n_pose_nashp_640x640_nv12.hbm\nyolo11n_seg_nashp_640x640_nv12.hbm\nyolov10n_640x640_nv12.hbm\nyolov2_darknet19_608x608_nv12.hbm\nyolov3_darknet53_416x416_nv12.hbm\nyolov5x_672x672_nv12.hbm\nyol"
+      }
+    },
+    {
+      "id": "04",
+      "title": "持久交互式 Shell（rdk_shell open/input/read/close）",
+      "ok": true,
+      "ms": 2918,
+      "at": "2026-12-19T11:15:42.783Z",
+      "data": {
+        "receivedMarkers": true,
+        "transcriptTail": "cd /root/studio_demo && pwd && ls -la detection_demo.py | awk '{print $5, $9}'\n/root/studio_demo\n3218 detection_demo.py\nroot@<board-host>:~/studio_demo# \n---\nps -o pid,comm,args -p $(pgrep -x x11vnc | head -1) 2>/dev/null | tail -1 | cut -c1-80\n 560682 x11vnc          x11vnc -display :99 -forever -shared -rfbport 5900      \nroot@<board-host>:~/studio_demo# \n---\npython3 - <<'PY'\n> import os\n> print(\"cpus\", os.cpu_count())\n> print(\"rclpy\", __import__(\"rclpy\").__name__)\n> PY\ncpus 18\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\nModuleNotFoundError: No module named 'rclpy'\nroot@<board-host>:~/studio_demo# \n---\n"
+      }
+    },
+    {
+      "id": "05",
+      "title": "SFTP 文件：浏览、读取脚本、上传/下载往返、写入回读",
+      "ok": true,
+      "ms": 2819,
+      "at": "2026-12-19T11:15:45.602Z",
+      "data": {
+        "listing": [
+          {
+            "name": "result.jpg",
+            "isDir": false,
+            "size": 118790
+          },
+          {
+            "name": "detection_demo.py",
+            "isDir": false,
+            "size": 3218
+          }
+        ],
+        "scriptBytes": 2960,
+        "scriptHead": "#!/usr/bin/env python3\n\"\"\"RDK S600 板端目标检测应用（RDK Studio 演示用）\n",
+        "writeReadMatch": true,
+        "uploaded": 262144,
+        "roundtripIdentical": true
+      }
+    },
+    {
+      "id": "06",
+      "title": "远程桌面：经 SSH 隧道连接板端 x11vnc（真实 RFB 握手、ZRLE 解码、输入与增量帧）",
+      "ok": true,
+      "ms": 981,
+      "at": "2026-12-19T11:15:46.583Z",
+      "data": {
+        "state": "connected",
+        "port": 5900,
+        "width": 1024,
+        "height": 640,
+        "jpegBytes": 23690,
+        "framesAtFirstShot": 1,
+        "framesAfterInput": 1,
+        "framebufferUpdates": 3,
+        "connectedAfterInput": true,
+        "environment": "/usr/bin/x11vnc"
+      }
+    },
+    {
+      "id": "07",
+      "title": "端侧 BPU 推理：让 DeepSeek 通过 rdk_exec 跑 YOLO11n，并取回结果图（rdk_files download）",
+      "ok": true,
+      "ms": 7409,
+      "at": "2026-12-19T11:15:53.992Z",
+      "data": {
+        "stdout": "[input] /app/res/assets/bus.jpg  810x1080  bpu_cores=[0]\n[bpu ] 4.7 ms/frame  (213 FPS)  runs=10\n[det ] 5 objects: person x4  bus x1\n[out ] /tmp/rdk_case_detect.jpg",
+        "exitCode": 0,
+        "resultImage": "assets/case07-yolo11n-bus.jpg",
+        "resultBytes": 352664,
+        "script": "/root/studio_demo/detection_demo.py (board factory demo, YOLO11n detection pipeline via BPU)"
+      }
+    },
+    {
+      "id": "08",
+      "title": "镜像烧录：能力盘点 + .img.gz 试运行流水线（本机侧；无实体 TF 卡）",
+      "ok": true,
+      "ms": 139,
+      "at": "2026-12-19T11:15:54.131Z",
+      "data": {
+        "caps": [
+          {
+            "id": "tf",
+            "boards": [
+              "rdk-x3",
+              "rdk-x5"
+            ],
+            "available": true
+          },
+          {
+            "id": "emmc",
+            "boards": [
+              "rdk-x3",
+              "rdk-x5"
+            ],
+            "available": false
+          },
+          {
+            "id": "xburn-s100",
+            "boards": [
+              "rdk-s100",
+              "rdk-s100p"
+            ],
+            "available": false
+          },
+          {
+            "id": "xburn",
+            "boards": [
+              "rdk-s600"
+            ],
+            "available": false
+          }
+        ],
+        "xzAvailable": true,
+        "removableTargets": 0,
+        "dryRun": {
+          "state": "done",
+          "bytesDone": 786432,
+          "dryRun": true
+        },
+        "sSeriesGuard": "S 系列 XBurn 指引 / 拒绝 dd 写入（rdk_flash start board=rdk-s100 不写入）"
+      }
+    }
+  ]
+}

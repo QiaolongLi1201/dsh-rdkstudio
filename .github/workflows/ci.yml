@@ -1,0 +1,60 @@
+name: CI
+
+# Pure static + unit checks: no RDK board, no DSH installation, no model or network credentials.
+# Runs on every push to main and every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ubuntu-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20.x is the engines.node floor (>=20.14); 22.x and 24.x are LTS; 25.x is the version
+        # the maintainer develops on. scripts/run-tests.mjs only adds --test-force-exit on
+        # Node versions that support it, so the same `npm test` works on every leg.
+        node: ['20.x', '22.x', '24.x', '25.x']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies (npm ci, from package-lock.json)
+        run: npm ci
+
+      - name: Syntax check (npm run check:syntax)
+        run: npm run check:syntax
+
+      - name: Theme token audit (npm run check:tokens)
+        run: npm run check:tokens
+
+      - name: Release hygiene / secret scan (npm run check:secrets)
+        run: npm run check:secrets
+
+      - name: Unit and integration tests (npm test)
+        run: npm test
+
+      - name: Rebuild client bundle and fail on drift
+        run: |
+          node scripts/build-client.mjs
+          git diff --exit-code -- client.js lib/assets
+
+      - name: Package smoke test (npm pack --dry-run)
+        run: npm pack --dry-run

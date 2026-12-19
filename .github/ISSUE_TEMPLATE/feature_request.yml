@@ -1,0 +1,89 @@
+name: ✨ 功能建议 / Feature request
+description: 希望 RDK Workbench 增加或改进的能力（界面、rdk_* 工具、烧录、VNC、开发辅助、文档）。
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 想法很好，但请先对齐边界
+        RDK Workbench 是一个 **DeepSeek Harness 插件**，定位是「一个引擎、两个调用方」：界面按钮和 `rdk_*` 智能体工具共用同一个 Host 服务。
+        提建议前请先看 [README.md](../blob/main/README.md) 的能力矩阵与 [docs/VERIFICATION.md](../blob/main/docs/VERIFICATION.md) 的「未验证 / 已知限制」——例如以下**已知不做/未验证**项不是遗漏：Tight/JPEG/VeNCrypt VNC 编码、S 系列与 eMMC 的自动烧录（只给指引）、在板端自动安装 x11vnc、多显示器 VNC、拖拽上传文件。
+
+        同样请**不要在 issue 里写密码、私钥、VNC 口令、token、固件或真实内网地址**；需要举例请用 `192.0.2.10`、`board.local` 这类占位值。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决的问题 / 使用场景
+      description: 描述你当前在做什么、卡在哪里、现在的做法有多麻烦。请优先写「问题」而不是「方案」。
+      placeholder: "我在做 X 时，每次都要 Y，希望能 Z……"
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的行为或方案
+      description: "你希望界面或工具怎么表现。如果涉及 rdk_* 工具，写出期望的工具名、action 与返回形状（成功 `{ ok: true, … }` / 失败 `{ ok: false, error: { code, message } }`）。"
+      placeholder: "在 rdk_flash 增加 action=...，接受 ... 参数，返回 ..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及范围
+      description: 可多选。
+      multiple: true
+      options:
+        - 概览 / 首次引导
+        - 设备与体检（rdk_devices / rdk_connect / rdk_status）
+        - 烧录镜像（rdk_flash）
+        - 远程桌面 VNC（rdk_vnc）
+        - 终端（rdk_shell / xterm）
+        - 文件（rdk_files / SFTP）
+        - RDK 开发与 ROS/BPU 诊断（rdk_ros / rdk_guide）
+        - 智能体提示词 / AI 交接（rdk_prompt_for_session）
+        - 安全 / 凭据管理
+        - 文档 / 本地化（中文 / English）
+        - CI / 测试 / 开发者体验
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 你考虑过的替代方案
+      description: 现在有没有绕开的办法？为什么不够好？可留空。
+      placeholder: "目前我只能手动 ssh 到板子执行 …"
+
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: 你愿意贡献实现吗？
+      options:
+        - 愿意提 PR（先讨论方案）
+        - 愿意提供测试用例 / 真板验证
+        - 只提出建议，暂时无法实现
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 补充信息（可选）
+      description: DSH 版本、插件版本、开发板型号 / 系统（如 RDK S600、Ubuntu 24.04.5、TROS Jazzy）。**不要贴凭据或固件。**
+      placeholder: "DSH 0.3.0-rc.3, dsh-rdkstudio 1.0.0, RDK S600 / Ubuntu 24.04.5"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 issue，没有找到相同建议。
+          required: true
+        - label: 我已阅读 docs/VERIFICATION.md 的「未验证 / 已知限制」，确认这不是已声明的边界。
+          required: true
+        - label: 我确认内容里没有密码、私钥、VNC 口令、token、固件或未脱敏的内网地址。
+          required: true

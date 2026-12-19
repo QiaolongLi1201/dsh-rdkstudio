@@ -1,0 +1,162 @@
+name: 🐞 Bug 报告 / Bug report
+description: 工作台界面、rdk_* 工具、SSH/SFTP/VNC/终端/烧录等行为与预期不符时使用。
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 先读这一段（脱敏）
+        感谢反馈！提交前请确认：
+
+        - "**不要贴任何凭据**：SSH 密码、私钥（`-----BEGIN ... PRIVATE KEY-----`）、VNC 口令、npm / GitHub token 一律不要出现在 issue、日志或截图里。"
+        - "**不要贴固件与镜像**：不要附带 `.img` / `.img.xz` / `.img.gz` / `.hbm` 或厂商 XBurn 固件；需要时只写文件名、大小、来源页面。"
+        - "**内网地址请打码**：把真实 IP、内网域名、容器 hostname 换成 `192.0.2.10`、`board.local` 这类示例值。"
+        - 安全漏洞（凭据泄露、认证绕过、命令注入、任意文件写入等）**不要开公开 issue**，请走 [SECURITY.md](../blob/main/SECURITY.md) 的私下渠道。
+        - 先看 [docs/USAGE.md](../blob/main/docs/USAGE.md) 第 5 节「故障排查」和 [docs/VERIFICATION.md](../blob/main/docs/VERIFICATION.md) 的「未验证 / 已知限制」：有些能力（物理 TF 写卡、X3/X5/S100/S600 XBurn 与 eMMC 实机烧录、实体显示器 VNC）明确未验证或仅提供指引。
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本（dsh-rdkstudio version）
+      description: 来自 `package.json`、DSH 插件详情页，或 `rdk_status` / 面板底部显示。
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DeepSeek Harness（DSH）版本
+      description: 桌面应用版本，或 `dsh --version` 的输出；另请写明是 Desktop 还是 Web / CLI。
+      placeholder: "0.3.0-rc.3（Desktop / Web / CLI）"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dsh-surface
+    attributes:
+      label: 使用的 DSH 形态
+      options:
+        - Desktop 应用
+        - Web GUI（浏览器）
+        - CLI / 无界面
+        - 不确定
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: 操作系统与版本
+      description: 运行 DSH 的这台电脑，不是开发板的系统。
+      placeholder: "macOS 14.5 arm64 / Ubuntu 24.04 x86_64 / Windows 11"
+    validations:
+      required: true
+
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js 版本（仅从源码运行或开发时填）
+      description: 运行 `node --version`。通过 DSH 内置运行时使用时写「内置」即可。
+      placeholder: "v22.22.3 / 内置"
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 问题出现在哪里
+      description: 界面页签、工具名或安装/启用流程，选最接近的一项。
+      options:
+        - 界面 · 概览 Overview
+        - 界面 · 设备 Devices
+        - 界面 · 烧录镜像 Flash
+        - 界面 · 远程桌面 Desktop（VNC）
+        - 界面 · 终端 Terminal
+        - 界面 · 文件 Files
+        - 界面 · RDK 开发 Develop
+        - 智能体工具 rdk_*（请在下题写明工具名）
+        - 安装 / 启用 / 卸载
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: rdk-tool
+    attributes:
+      label: 涉及的 rdk_* 工具（或界面动作）
+      description: 例如 `rdk_vnc screenshot`、`rdk_exec`、`rdk_flash start`、`rdk_files download`；界面问题写按钮/页签名称。可留空。
+      placeholder: "rdk_ros env / 概览页「连接并体检」按钮"
+
+  - type: dropdown
+    id: board
+    attributes:
+      label: 开发板 / 目标设备
+      options:
+        - RDK S600
+        - RDK S100 / S100P
+        - RDK X5
+        - RDK X3
+        - 通用 Linux / 其他 SSH 主机
+        - 未连接实板（mock / 试运行 / 不涉及设备）
+        - 不确定
+    validations:
+      required: true
+
+  - type: input
+    id: board-env
+    attributes:
+      label: 板端环境摘要（可选）
+      description: 板端 OS / TROS 版本 / 相关工具版本（如 x11vnc 0.9.16），来自 `rdk_status` 或 `rdk_ros env`。不要贴完整私密日志。
+      placeholder: "Ubuntu 24.04.5, TROS/ROS 2 Jazzy, x11vnc 0.9.16"
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 实际发生了什么
+      description: 现象、报错文案或错误码（如 `ssh/auth-failed`、`flash/needs-admin`、`rdk/device-not-found`），以及是否可稳定复现。
+      placeholder: |
+        点了「连接并体检」后状态变为红色，提示：……
+        期望：……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你期望的结果
+      placeholder: "连接成功并显示设备档案；或者工具应返回 { ok: true, ... }"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从启用插件开始，按顺序列出每一步（用了哪个页签/按钮，或对 DeepSeek 说了什么、调用了哪个工具及参数）。可附最小命令。
+      placeholder: |
+        1. 启用 RDK Workbench（版本 1.0.0）
+        2. 概览页填 host=192.0.2.10、port=22、user=root
+        3. 点「连接并体检」
+        4. 观察到：……
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 截图 / 工具返回（已脱敏）
+      description: "粘贴 DSH 控制台或插件相关日志、工具返回的 `{ ok: false, error: { code, message } }`、界面截图。**先删除或替换密码、私钥、VNC 口令、token、真实 IP / 内网域名 / hostname、固件文件名之外的主机标识。** 截图请遮住设备列表里的 IP 与用户名。"
+      render: text
+      placeholder: "（粘贴已脱敏的日志或工具返回；没有可留空）"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 issue，没有找到相同问题。
+          required: true
+        - label: 我已阅读 docs/USAGE.md 的「故障排查」与 docs/VERIFICATION.md 的「未验证 / 已知限制」。
+          required: true
+        - label: 我确认粘贴的内容里没有密码、私钥、VNC 口令、token、固件或未脱敏的内网地址。
+          required: true

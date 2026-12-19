@@ -1,0 +1,118 @@
+{
+  "at": "2026-12-19T11:39:10.383Z",
+  "dsh": "0.3.0-rc.3",
+  "isolatedHome": "(temporary, removed)",
+  "agentBrowser": "agent-browser",
+  "results": [
+    {
+      "name": "isolated profile created from shipped web template",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bundle installed into isolated profile (dsh plugin add <repo>)",
+      "ok": true,
+      "detail": "+ dsh-rdkstudio link:<repo>"
+    },
+    {
+      "name": "profile lists bundle by its package name",
+      "ok": true,
+      "detail": "dsh-rdkstudio -> link:<repo>"
+    },
+    {
+      "name": "isolated DSH Web booted and printed its launch URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sidebar entry opens the panel; seven tabs present",
+      "ok": true,
+      "detail": "Overview | Devices | Flash image | Remote desktop | Terminal | Files | RDK development"
+    },
+    {
+      "name": "live WebSocket channel is open (no reconnect banner)",
+      "ok": true,
+      "detail": "open"
+    },
+    {
+      "name": "no console errors after opening",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overview shows onboarding guidance when no device exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no empty visible pills/badges/chips",
+      "ok": true,
+      "detail": "emptyPills=0"
+    },
+    {
+      "name": "primary button text contrast ≥ 4.5 in active theme",
+      "ok": true,
+      "detail": "rgb(15, 17, 21) on rgb(122, 170, 255) = 8.12:1 (accent #7aaaff, dark=true)"
+    },
+    {
+      "name": "empty host blocks submit with readable error, aria-invalid and focus",
+      "ok": true,
+      "detail": "{\"alert\":\"Enter the board IP or hostname first\",\"invalid\":\"true\",\"active\":true,\"hasDescribedBy\":true}"
+    },
+    {
+      "name": "add-device form has an accessible password visibility toggle",
+      "ok": true,
+      "detail": "{\"field\":true,\"toggle\":true,\"label\":\"Show password\",\"typeAfter\":\"password\"}"
+    },
+    {
+      "name": "light theme: host switched to light and accent palette re-derives (contrast ≥ 4.5)",
+      "ok": true,
+      "detail": "accent #3762bc button rgb(255, 255, 255) on rgb(55, 98, 188) = 5.78:1"
+    },
+    {
+      "name": "all seven tabs render their own content with no console errors",
+      "ok": true,
+      "detail": "active tab heading + >40 chars innerText in each"
+    },
+    {
+      "name": "flash tab lists four media options and a dry-run control",
+      "ok": true,
+      "detail": "Can run hereTF / SD ca | Guidance onlyeMMCX3 /  | Guidance onlyRDK S100  | Guidance onlyRDK S600S"
+    },
+    {
+      "name": "selecting S100/S100P shows XBurn guidance (no dd path)",
+      "ok": true,
+      "detail": "{\"found\":true,\"n\":4,\"cls\":\"rdk-mode\"} \"RDK S100 / S100P flashing guidanceOfficial XBurn firmware and dedicated flow; this plugin inspects firmware and guides you. Use the official XBurn tool with the matching firmware; this plugin never dd-writes S-series tar\""
+    },
+    {
+      "name": "after page reload the panel re-mounts and WebSocket reconnects",
+      "ok": true,
+      "detail": "[\"Overview\",\"Devices\",\"Flash image\",\"Remote desktop\",\"Terminal\",\"Files\",\"RDK development\"]"
+    },
+    {
+      "name": "no console errors after reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "English locale renders English tab labels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "English UI has no Chinese UI copy",
+      "ok": true,
+      "detail": "cjk chars=0"
+    },
+    {
+      "name": "Simplified Chinese UI renders in the real browser after switching the host language",
+      "ok": true,
+      "detail": "lang=zh-CN cjk=84 title=RDK 工作台 tabs=概览 | 设备 | 烧录镜像 | 远程桌面 | 终端 | 文件 | RDK 开发"
+    },
+    {
+      "name": "Chinese tab labels are actually Chinese",
+      "ok": true,
+      "detail": "概览 | 设备 | 烧录镜像 | 远程桌面 | 终端 | 文件 | RDK 开发"
+    }
+  ]
+}
